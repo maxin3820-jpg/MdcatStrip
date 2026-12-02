@@ -1,0 +1,67 @@
+import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { Navbar } from "@/components/layout/navbar";
+import { MCQQuiz } from "@/components/practice/mcq-quiz";
+import { mcqData, subjects, type Subject } from "@/lib/mcq-data";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+
+interface PracticePageProps {
+  params: { subject: string };
+}
+
+export function generateStaticParams() {
+  return subjects.map((s) => ({ subject: s.slug }));
+}
+
+export default async function PracticePage({ params }: PracticePageProps) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const slug = params.subject as Subject;
+  const subjectMeta = subjects.find((s) => s.slug === slug);
+
+  if (!subjectMeta || !mcqData[slug]) notFound();
+
+  const questions = mcqData[slug];
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar user={user} />
+
+      <main className="flex-1 bg-slate-50 px-4 py-8 sm:py-10">
+        <div className="mx-auto w-full max-w-2xl">
+
+          {/* Back */}
+          <div className="mb-4 sm:mb-6">
+            <Link href="/dashboard">
+              <Button variant="ghost" size="sm" className="gap-1 px-2 sm:px-3">
+                <ArrowLeft className="h-4 w-4" />
+                <span className="text-sm">Dashboard</span>
+              </Button>
+            </Link>
+          </div>
+
+          {/* Subject header */}
+          <div className="mb-5 flex items-center gap-3 sm:mb-6">
+            <span className="text-3xl sm:text-4xl">{subjectMeta.icon}</span>
+            <div>
+              <h1 className="text-xl font-bold sm:text-2xl">{subjectMeta.name}</h1>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                {questions.length} questions · Select an option to reveal the answer
+              </p>
+            </div>
+          </div>
+
+          {/* Quiz card */}
+          <div className="rounded-xl border bg-background p-4 shadow-sm sm:p-6">
+            <MCQQuiz questions={questions} subjectName={subjectMeta.name} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
