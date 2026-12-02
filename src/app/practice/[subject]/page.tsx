@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 interface PracticePageProps {
-  params: { subject: string };
+  params: Promise<{ subject: string }>;
 }
 
 export function generateStaticParams() {
@@ -16,12 +16,14 @@ export function generateStaticParams() {
 }
 
 export default async function PracticePage({ params }: PracticePageProps) {
+  const { subject } = await params;
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) redirect("/login");
 
-  const slug = params.subject as Subject;
+  const slug = subject as Subject;
   const subjectMeta = subjects.find((s) => s.slug === slug);
 
   if (!subjectMeta || !mcqData[slug]) notFound();
