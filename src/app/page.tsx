@@ -208,11 +208,11 @@ export default async function HomePage() {
                       </Button>
                     </Link>
                   ) : (
-                    <a href="#pricing">
+                    <Link href="/pricing">
                       <Button size="sm" variant="outline" className="w-full gap-1 border-amber-300 text-xs text-amber-600 hover:bg-amber-50 sm:text-sm">
                         <Lock className="h-3.5 w-3.5" /> Unlock with Pro
                       </Button>
-                    </a>
+                    </Link>
                   )}
                 </div>
               ))}
@@ -390,10 +390,10 @@ export default async function HomePage() {
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
             <Logo size="sm" />
             <nav className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground sm:gap-6 sm:text-sm">
-              <a href="#practice"    className="transition-colors hover:text-foreground">Practice</a>
-              <a href="#past-papers" className="transition-colors hover:text-foreground">Past Papers</a>
-              <a href="#about"       className="transition-colors hover:text-foreground">About</a>
-              <a href="#pricing"     className="transition-colors hover:text-foreground">Pricing</a>
+              <Link href="/practice"    className="transition-colors hover:text-foreground">Practice</Link>
+              <Link href="/past-papers" className="transition-colors hover:text-foreground">Past Papers</Link>
+              <Link href="/about"       className="transition-colors hover:text-foreground">About</Link>
+              <Link href="/pricing"     className="transition-colors hover:text-foreground">Pricing</Link>
             </nav>
             <p className="text-xs text-muted-foreground sm:text-sm">
               © {new Date().getFullYear()} MdcatStrip
