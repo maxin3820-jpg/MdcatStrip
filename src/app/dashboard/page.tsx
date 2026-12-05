@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Navbar } from "@/components/layout/navbar";
+import { NavbarClient } from "@/components/layout/navbar-client";
 import { SubjectCard } from "@/components/practice/subject-card";
 import { subjects } from "@/lib/mcq-data";
 import { GraduationCap, MapPin } from "lucide-react";
@@ -19,7 +20,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar user={user} />
+      <NavbarClient />
 
       <main className="flex-1 bg-slate-50 px-4 py-8 sm:py-10">
         <div className="mx-auto w-full max-w-4xl">
@@ -62,6 +63,27 @@ export default async function DashboardPage() {
               <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">5</p>
             </div>
           </div>
+
+          {/* Analytics nudge */}
+          <Link
+            href="/analytics"
+            className="mb-6 flex items-center gap-3 rounded-xl border bg-gradient-to-r from-indigo-50 to-blue-50 p-4 shadow-sm transition-all hover:shadow-md sm:mb-8 sm:gap-4 sm:p-5"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 sm:h-12 sm:w-12">
+              <svg className="h-5 w-5 text-indigo-600 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold sm:text-base">View your Analytics</p>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                Track your progress, accuracy, and weak subjects
+              </p>
+            </div>
+            <svg className="h-5 w-5 shrink-0 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </Link>
 
           {/* Subject cards */}
           <h2 className="mb-3 text-base font-semibold sm:mb-4 sm:text-lg">Select a subject</h2>

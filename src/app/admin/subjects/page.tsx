@@ -1,62 +1,56 @@
-import { BookOpen } from "lucide-react";
 import { mcqData, subjects } from "@/lib/mcq-data";
 
 export default function AdminSubjectsPage() {
   return (
-    <div className="p-6 sm:p-8">
-      <div className="mb-8 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500/20">
-          <BookOpen className="h-5 w-5 text-green-400" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-white">Subjects & MCQs</h1>
-          <p className="text-sm text-slate-400">Manage questions for all subjects</p>
-        </div>
-      </div>
+    <div className="mx-auto max-w-5xl space-y-5">
 
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+      {/* Subject summary cards */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         {subjects.map((s) => (
-          <div key={s.slug} className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-center">
+          <div key={s.slug} className="rounded-xl border bg-white p-4 text-center shadow-sm">
             <span className="text-3xl">{s.icon}</span>
-            <p className="mt-2 text-sm font-semibold text-white">{s.name}</p>
-            <p className="text-xs text-slate-400">{mcqData[s.slug].length} questions</p>
+            <p className="mt-2 text-sm font-semibold text-foreground">{s.name}</p>
+            <p className="text-xs text-muted-foreground">{mcqData[s.slug].length} MCQs</p>
           </div>
         ))}
       </div>
 
+      {/* Per-subject question list */}
       {subjects.map((subject) => (
-        <div key={subject.slug} className="mb-6 rounded-xl border border-slate-800 bg-slate-900 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-800/50 px-6 py-3">
+        <div key={subject.slug} className="rounded-xl border bg-white shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b bg-slate-50 px-5 py-3">
             <div className="flex items-center gap-2">
               <span className="text-xl">{subject.icon}</span>
-              <h2 className="font-semibold text-white">{subject.name}</h2>
-              <span className="rounded-full bg-slate-700 px-2 py-0.5 text-xs text-slate-300">
+              <h2 className="font-semibold text-foreground">{subject.name}</h2>
+              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
                 {mcqData[subject.slug].length} MCQs
               </span>
             </div>
-            <span className="text-xs text-slate-500">
-              To add more MCQs, edit src/lib/mcq-data.ts
+            <span className="text-xs text-muted-foreground hidden sm:block">
+              Edit in src/lib/mcq-data.ts
             </span>
           </div>
-          <div className="divide-y divide-slate-800/50">
+          <div className="divide-y">
             {mcqData[subject.slug].map((q, i) => (
-              <div key={q.id} className="px-6 py-3">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 text-xs text-slate-400">
-                    {i + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-white">{q.question}</p>
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {q.options.map((opt, idx) => (
-                        <span key={idx}
-                          className={`rounded px-2 py-0.5 text-xs ${idx === q.correctIndex ? "bg-green-500/20 text-green-400 font-semibold" : "text-slate-400"}`}>
-                          {String.fromCharCode(65 + idx)}. {opt}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500 italic">{q.explanation}</p>
+              <div key={q.id} className="flex items-start gap-3 px-5 py-3 hover:bg-slate-50 transition-colors">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-100 text-xs font-medium text-muted-foreground">
+                  {i + 1}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-foreground">{q.question}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {q.options.map((opt, idx) => (
+                      <span key={idx}
+                        className={`rounded-md px-2 py-0.5 text-xs ${
+                          idx === q.correctIndex
+                            ? "bg-green-100 text-green-700 font-semibold"
+                            : "bg-slate-100 text-muted-foreground"
+                        }`}>
+                        {String.fromCharCode(65 + idx)}. {opt}
+                      </span>
+                    ))}
                   </div>
+                  <p className="mt-1 text-xs text-muted-foreground italic">{q.explanation}</p>
                 </div>
               </div>
             ))}

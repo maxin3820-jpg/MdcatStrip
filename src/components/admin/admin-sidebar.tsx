@@ -1,70 +1,60 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import {
   LayoutDashboard, Users, BarChart3, MessageSquare,
-  BookOpen, FileText, Info, Settings, LogOut, ShieldCheck,
+  BookOpen, FileText, Info, Settings,
 } from "lucide-react";
 
 const links = [
-  { href: "/admin",              label: "Overview",         icon: LayoutDashboard },
-  { href: "/admin/students",     label: "Students",         icon: Users           },
-  { href: "/admin/analytics",    label: "Analytics",        icon: BarChart3       },
-  { href: "/admin/complaints",   label: "Complaints",       icon: MessageSquare   },
-  { href: "/admin/subjects",     label: "Subjects & MCQs",  icon: BookOpen        },
-  { href: "/admin/past-papers",  label: "Past Papers",      icon: FileText        },
-  { href: "/admin/about",        label: "About Section",    icon: Info            },
-  { href: "/admin/settings",     label: "Settings",         icon: Settings        },
+  { href: "/admin",             label: "Overview",        icon: LayoutDashboard },
+  { href: "/admin/students",    label: "Students",        icon: Users           },
+  { href: "/admin/analytics",   label: "Analytics",       icon: BarChart3       },
+  { href: "/admin/complaints",  label: "Complaints",      icon: MessageSquare   },
+  { href: "/admin/subjects",    label: "Subjects & MCQs", icon: BookOpen        },
+  { href: "/admin/past-papers", label: "Past Papers",     icon: FileText        },
+  { href: "/admin/about",       label: "About Section",   icon: Info            },
+  { href: "/admin/settings",    label: "Settings",        icon: Settings        },
 ];
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const router   = useRouter();
-  const supabase = createClient();
-
-  async function handleSignOut() {
-    await supabase.auth.signOut();
-    router.push("/");
-  }
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-slate-800 bg-slate-900 sticky top-0">
+    <aside className="hidden md:flex w-56 shrink-0 flex-col border-r border-border bg-white sticky top-0 h-screen">
       {/* Logo */}
-      <div className="flex items-center gap-2 border-b border-slate-800 px-5 py-4">
-        <ShieldCheck className="h-5 w-5 text-amber-400 shrink-0" />
-        <span className="font-bold text-amber-400 text-sm">Admin Panel</span>
+      <div className="flex items-center gap-2.5 border-b px-5 py-4">
+        <Logo size="sm" />
       </div>
 
       {/* Nav */}
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          Management
+        </p>
         {links.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link key={href} href={href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
-                  ? "bg-amber-500/20 text-amber-400"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-slate-100 hover:text-foreground"
               )}>
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "")} />
               {label}
             </Link>
           );
         })}
       </nav>
 
-      {/* Sign out */}
-      <div className="border-t border-slate-800 p-3">
-        <button onClick={handleSignOut}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
+      {/* Footer */}
+      <div className="border-t px-5 py-3">
+        <p className="text-xs text-muted-foreground">MdcatStrip Admin</p>
       </div>
     </aside>
   );

@@ -1,4 +1,6 @@
+﻿"use client";
 import { NavbarClient } from "@/components/layout/navbar-client";
+import { Footer } from "@/components/layout/footer";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
@@ -79,9 +81,7 @@ export default function PracticeLandingPage() {
         </div>
       </main>
 
-      <footer className="border-t bg-slate-50 px-4 py-6 text-center text-xs text-muted-foreground sm:text-sm">
-        © {new Date().getFullYear()} MdcatStrip
-      </footer>
+      <Footer />
     </div>
   );
 }

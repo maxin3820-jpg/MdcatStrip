@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -25,6 +25,8 @@ export async function middleware(request: NextRequest) {
     }
   );
 
+  // Refresh the session on every request so server components
+  // can read the authenticated user immediately after login.
   await supabase.auth.getUser();
 
   return supabaseResponse;

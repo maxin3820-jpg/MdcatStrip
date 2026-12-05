@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Navbar } from "@/components/layout/navbar";
+import { NavbarClient } from "@/components/layout/navbar-client";
 import { MCQQuiz } from "@/components/practice/mcq-quiz";
 import { mcqData, subjects, type Subject } from "@/lib/mcq-data";
 import { Button } from "@/components/ui/button";
@@ -26,13 +26,55 @@ export default async function PracticePage({ params }: PracticePageProps) {
   const slug = subject as Subject;
   const subjectMeta = subjects.find((s) => s.slug === slug);
 
-  if (!subjectMeta || !mcqData[slug]) notFound();
+  if (!subjectMeta) notFound();
 
-  const questions = mcqData[slug];
+  const questions = mcqData[slug] || [];
+
+  // Show "no records found" if no questions available
+  if (questions.length === 0) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <NavbarClient />
+
+        <main className="flex-1 bg-slate-50">
+          <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:py-24">
+            <div className="text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-4xl">
+                {subjectMeta.icon}
+              </div>
+              
+              <h1 className="mt-6 text-2xl font-bold text-slate-900 sm:text-3xl">
+                No Records Found
+              </h1>
+              
+              <p className="mx-auto mt-3 max-w-md text-sm text-slate-600 sm:text-base">
+                {subjectMeta.name} practice questions are currently unavailable. Please check back later or try another subject.
+              </p>
+
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <Link href="/practice">
+                  <Button variant="outline" className="gap-2">
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to Practice
+                  </Button>
+                </Link>
+                
+                <Link href="/past-papers">
+                  <Button className="gap-2">
+                    Try Past Papers
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar user={user} />
+      <NavbarClient />
 
       <main className="flex-1 bg-slate-50 px-4 py-8 sm:py-10">
         <div className="mx-auto w-full max-w-2xl">
@@ -60,7 +102,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
           {/* Quiz card */}
           <div className="rounded-xl border bg-background p-4 shadow-sm sm:p-6">
-            <MCQQuiz questions={questions} subjectName={subjectMeta.name} />
+            <MCQQuiz questions={questions} subject={slug} subjectName={subjectMeta.name} />
           </div>
         </div>
       </main>

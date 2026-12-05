@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -60,22 +62,14 @@ export function Logo({ size = "md", showText = true, className }: LogoProps) {
 
       {/* Wordmark */}
       {showText && (
-        <div className="flex flex-col leading-none">
-          <span
-            className={cn(
-              "font-extrabold tracking-tight text-foreground",
-              textSize
-            )}
-          >
-            Mdcat
-            <span className="text-blue-600">Strip</span>
-          </span>
-          {size !== "sm" && (
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              MDCAT Prep
-            </span>
+        <span
+          className={cn(
+            "font-extrabold tracking-tight text-foreground",
+            textSize
           )}
-        </div>
+        >
+          Mdcat<span className="text-blue-600">Strip</span>
+        </span>
       )}
     </div>
   );

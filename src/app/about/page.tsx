@@ -1,4 +1,6 @@
+﻿"use client";
 import { NavbarClient } from "@/components/layout/navbar-client";
+import { Footer } from "@/components/layout/footer";
 import { BookMarked, Users, Target, Star, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -54,10 +56,10 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
-              { icon: <BookMarked className="h-5 w-5 text-primary" />, title: "PMC Syllabus Aligned",  desc: "Every question is mapped to the official PMC MDCAT syllabus."                            },
-              { icon: <Users      className="h-5 w-5 text-primary" />, title: "50,000+ Students",       desc: "Join a growing community of Pakistani medical aspirants."                              },
-              { icon: <Target     className="h-5 w-5 text-primary" />, title: "Instant Feedback",       desc: "Know immediately if you're right or wrong, with a clear explanation."                 },
-              { icon: <Star       className="h-5 w-5 text-primary" />, title: "Expert-reviewed MCQs",   desc: "Questions reviewed by experienced medical educators and MDCAT toppers."                },
+              { icon: <BookMarked className="h-5 w-5 text-primary" />, title: "PMC Syllabus Aligned",  desc: "Every question is mapped to the official PMC MDCAT syllabus."                          },
+              { icon: <Users      className="h-5 w-5 text-primary" />, title: "50,000+ Students",       desc: "Join a growing community of Pakistani medical aspirants."                            },
+              { icon: <Target     className="h-5 w-5 text-primary" />, title: "Instant Feedback",       desc: "Know immediately if you're right or wrong, with a clear explanation."               },
+              { icon: <Star       className="h-5 w-5 text-primary" />, title: "Expert-reviewed MCQs",   desc: "Questions reviewed by experienced medical educators and MDCAT toppers."              },
             ].map((f) => (
               <div key={f.title} className="flex gap-4 rounded-xl border bg-white p-5 shadow-sm">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">{f.icon}</div>
@@ -103,9 +105,7 @@ export default function AboutPage() {
         </div>
       </main>
 
-      <footer className="border-t bg-slate-50 px-4 py-6 text-center text-xs text-muted-foreground sm:text-sm">
-        © {new Date().getFullYear()} MdcatStrip
-      </footer>
+      <Footer />
     </div>
   );
 }
