@@ -6,28 +6,47 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, XCircle, ArrowRight, RotateCcw, BarChart2 } from "lucide-react";
 import { saveSession } from "@/lib/analytics-store";
+import { saveQuizAttempt, type AnswerPayload } from "@/app/quiz/actions";
 import Link from "next/link";
 
-interface MCQQuizProps {
+export interface MCQQuizProps {
   questions: MCQ[];
-  subject: string;
-  subjectName: string;
+  subject: string;          // slug e.g. "chemistry"
+  subjectName: string;      // display e.g. "Chemistry"
+  chapter?: string | null;  // chapter name if chapter-wise
+  source?: "practice" | "chapter" | "past-paper";
 }
 
 type AnswerState = "unanswered" | "correct" | "incorrect";
 
-export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
+interface LocalAnswer {
+  questionId: number;
+  mcqId: string | null;
+  questionText: string;
+  chapter: string | null;
+  correct: boolean;
+}
+
+export function MCQQuiz({
+  questions,
+  subject,
+  subjectName,
+  chapter = null,
+  source = "practice",
+}: MCQQuizProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [answerState, setAnswerState] = useState<AnswerState>("unanswered");
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [answers, setAnswers] = useState<{ questionId: number; correct: boolean }[]>([]);
-  const answersRef = useRef<{ questionId: number; correct: boolean }[]>([]);
+  const [saving, setSaving] = useState(false);
+  const answersRef = useRef<LocalAnswer[]>([]);
 
   const question = questions[currentIndex];
   const isLast = currentIndex === questions.length - 1;
-  const progressPct = Math.round(((currentIndex + (answerState !== "unanswered" ? 1 : 0)) / questions.length) * 100);
+  const progressPct = Math.round(
+    ((currentIndex + (answerState !== "unanswered" ? 1 : 0)) / questions.length) * 100
+  );
 
   function handleOptionSelect(index: number) {
     if (answerState !== "unanswered") return;
@@ -39,20 +58,58 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
     } else {
       setAnswerState("incorrect");
     }
-    const next = [...answersRef.current, { questionId: question.id, correct: isCorrect }];
-    answersRef.current = next;
-    setAnswers(next);
+    answersRef.current.push({
+      questionId:   question.id,
+      mcqId:        question.mcqId ?? null,
+      questionText: question.question,
+      chapter:      question.chapter ?? chapter,
+      correct:      isCorrect,
+    });
   }
 
-  function handleNext() {
-    if (isLast) {
-      saveSession({ subject, subjectName, score, total: questions.length, answers: answersRef.current });
-      setFinished(true);
-    } else {
+  async function handleNext() {
+    if (!isLast) {
       setCurrentIndex((i) => i + 1);
       setSelectedOption(null);
       setAnswerState("unanswered");
+      return;
     }
+
+    // Last question — save and finish
+    setSaving(true);
+
+    const finalScore = score + (answerState === "correct" ? 0 : 0); // already updated
+    // Build payloads
+    const answerPayloads: AnswerPayload[] = answersRef.current.map((a) => ({
+      mcqId:        a.mcqId,
+      questionText: a.questionText,
+      subject:      subjectName,
+      chapter:      a.chapter,
+      correct:      a.correct,
+    }));
+
+    // Save to Supabase (server) + localStorage (client fallback)
+    await saveQuizAttempt({
+      subject:      subjectName,
+      subjectName,
+      chapter:      chapter ?? null,
+      score,
+      total:        questions.length,
+      source,
+      answers:      answerPayloads,
+    }).catch(() => null);
+
+    // Also keep localStorage for backward compat
+    saveSession({
+      subject,
+      subjectName,
+      score,
+      total: questions.length,
+      answers: answersRef.current.map((a) => ({ questionId: a.questionId, correct: a.correct })),
+    });
+
+    setSaving(false);
+    setFinished(true);
   }
 
   function handleRestart() {
@@ -61,7 +118,6 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
     setAnswerState("unanswered");
     setScore(0);
     setFinished(false);
-    setAnswers([]);
     answersRef.current = [];
   }
 
@@ -79,21 +135,17 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
 
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 py-10 text-center">
-        {/* Score circle */}
         <div className={cn("flex h-28 w-28 items-center justify-center rounded-full text-4xl font-extrabold text-white shadow-lg", color)}>
           {percentage}%
         </div>
-
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">Quiz complete!</h2>
           <p className="text-sm text-muted-foreground">
-            {score} / {questions.length} correct on <span className="font-medium">{subjectName}</span>
+            {score} / {questions.length} correct on{" "}
+            <span className="font-medium">{chapter ? `${subjectName} — ${chapter}` : subjectName}</span>
           </p>
         </div>
-
         <p className="max-w-xs text-sm text-muted-foreground">{message}</p>
-
-        {/* Stat pills */}
         <div className="flex gap-3">
           <div className="rounded-xl bg-green-50 px-4 py-3 text-center">
             <p className="text-xl font-bold text-green-600">{score}</p>
@@ -108,8 +160,6 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
             <p className="text-xs text-slate-500">Total</p>
           </div>
         </div>
-
-        {/* Action buttons — full width on mobile */}
         <div className="flex w-full max-w-sm flex-col gap-3">
           <Button onClick={handleRestart} variant="outline" className="w-full gap-2 py-5 text-base">
             <RotateCcw className="h-4 w-4" /> Try again
@@ -127,8 +177,7 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
   /* ── Quiz screen ──────────────────────────────────────────── */
   return (
     <div className="flex flex-col gap-4">
-
-      {/* ── Sticky progress header ───────────────────────── */}
+      {/* Sticky progress header */}
       <div className="sticky top-0 z-10 -mx-4 bg-background/95 px-4 pb-3 pt-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex items-center justify-between text-xs font-medium text-muted-foreground sm:text-sm">
           <span className="tabular-nums">
@@ -146,14 +195,14 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
         </div>
       </div>
 
-      {/* ── Question text ────────────────────────────────── */}
+      {/* Question */}
       <div className="rounded-xl border bg-card px-4 py-4 shadow-sm sm:px-6 sm:py-5">
         <p className="text-sm font-semibold leading-relaxed text-card-foreground sm:text-base">
           {question.question}
         </p>
       </div>
 
-      {/* ── Options ──────────────────────────────────────── */}
+      {/* Options */}
       <div className="flex flex-col gap-2.5">
         {question.options.map((option, index) => {
           const isSelected = selectedOption === index;
@@ -166,18 +215,14 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
               onClick={() => handleOptionSelect(index)}
               disabled={answered}
               className={cn(
-                // base — generous tap target, left-align text, smooth border
                 "flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3.5 text-left text-sm font-medium transition-all active:scale-[0.98] sm:py-4",
-                // idle
                 !answered && "cursor-pointer border-border bg-background hover:border-primary/50 hover:bg-primary/5",
-                // disabled (not selected, answered)
                 answered && "cursor-default",
                 answered && isCorrect && "border-green-500 bg-green-50 text-green-800",
                 answered && isSelected && !isCorrect && "border-red-400 bg-red-50 text-red-700",
                 answered && !isSelected && !isCorrect && "border-border bg-background opacity-50"
               )}
             >
-              {/* Letter badge */}
               <span className={cn(
                 "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold",
                 !answered && "border-border text-muted-foreground",
@@ -187,28 +232,19 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
               )}>
                 {String.fromCharCode(65 + index)}
               </span>
-
-              {/* Option text */}
               <span className="flex-1 leading-snug">{option}</span>
-
-              {/* Tick / cross */}
-              {answered && isCorrect && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
-              )}
-              {answered && isSelected && !isCorrect && (
-                <XCircle className="h-5 w-5 shrink-0 text-red-400" />
-              )}
+              {answered && isCorrect && <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />}
+              {answered && isSelected && !isCorrect && <XCircle className="h-5 w-5 shrink-0 text-red-400" />}
             </button>
           );
         })}
       </div>
 
-      {/* ── Explanation + Next button ─────────────────────── */}
+      {/* Explanation + Next */}
       {answerState !== "unanswered" && (
         <div className="flex flex-col gap-3">
-          {/* Explanation box */}
           <div className={cn(
-            "rounded-xl border-l-4 px-4 py-3.5 text-sm leading-relaxed sm:text-sm",
+            "rounded-xl border-l-4 px-4 py-3.5 text-sm leading-relaxed",
             answerState === "correct"
               ? "border-green-500 bg-green-50 text-green-800"
               : "border-red-400 bg-red-50 text-red-800"
@@ -218,14 +254,22 @@ export function MCQQuiz({ questions, subject, subjectName }: MCQQuizProps) {
             </span>
             {question.explanation}
           </div>
-
-          {/* Next — full width, tall tap target */}
           <Button
             onClick={handleNext}
+            disabled={saving}
             className="w-full gap-2 py-5 text-base font-semibold"
           >
-            {isLast ? "See results" : "Next question"}
-            <ArrowRight className="h-5 w-5" />
+            {saving ? (
+              <span className="flex items-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Saving…
+              </span>
+            ) : (
+              <>
+                {isLast ? "See results" : "Next question"}
+                <ArrowRight className="h-5 w-5" />
+              </>
+            )}
           </Button>
         </div>
       )}

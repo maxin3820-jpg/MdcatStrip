@@ -7,10 +7,12 @@ export type Subject =
 
 export interface MCQ {
   id: number;
+  mcqId?: string;        // original mcq_id from DB
   question: string;
   options: string[];
   correctIndex: number;
   explanation: string;
+  chapter?: string;      // chapter name for analytics
 }
 
 export const subjects: { slug: Subject; name: string; icon: string; color: string }[] = [

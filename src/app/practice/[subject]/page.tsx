@@ -50,6 +50,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
   const questions: MCQ[] = allRows.map((r, i) => ({
     id:           i + 1,
+    mcqId:        r.mcq_id,
     question:     r.question,
     options:      [r.option_a, r.option_b, r.option_c, r.option_d],
     correctIndex: letterToIndex[String(r.correct_answer).trim().toUpperCase()] ?? 0,
@@ -128,7 +129,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
           {/* Quiz card */}
           <div className="rounded-xl border bg-background p-4 shadow-sm sm:p-6">
-            <MCQQuiz questions={questions} subject={slug} subjectName={subjectMeta.name} />
+            <MCQQuiz questions={questions} subject={slug} subjectName={subjectMeta.name} source="practice" />
           </div>
         </div>
       </main>

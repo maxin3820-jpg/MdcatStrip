@@ -82,13 +82,15 @@ export default async function ChapterQuizPage({ params }: Props) {
   // Transform to MCQ interface
   const questions: MCQ[] = mcqs.map((mcq, index) => ({
     id: index + 1,
+    mcqId: mcq.mcq_id,
     question: mcq.question,
     options: [mcq.option_a, mcq.option_b, mcq.option_c, mcq.option_d],
     correctIndex: ["A", "B", "C", "D"].indexOf(mcq.correct_answer),
     explanation: mcq.explanation || "No explanation available.",
+    chapter: chapter,
   }));
 
-  const quizSubject = `chapter-${subject}-${chapter.toLowerCase().replace(/\s+/g, "-")}`;
+  const quizSubject = subject; // e.g. "chemistry"
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -124,7 +126,9 @@ export default async function ChapterQuizPage({ params }: Props) {
             <MCQQuiz
               questions={questions}
               subject={quizSubject}
-              subjectName={`${meta.name} — ${chapter}`}
+              subjectName={meta.name}
+              chapter={chapter}
+              source="chapter"
             />
           </div>
         </div>

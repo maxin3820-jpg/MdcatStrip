@@ -1,30 +1,58 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { NavbarClient } from "@/components/layout/navbar-client";
+import { Footer } from "@/components/layout/footer";
 import { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";
+
+export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
   if (!user) redirect("/login");
+
+  // ── Fetch all attempts for this user ──────────────────────────────────────
+  let attempts: { id: string; subject: string; subject_name: string; chapter: string | null; score: number; total: number; source: string; completed_at: string }[] = [];
+  try {
+    const { data } = await supabase
+      .from("quiz_attempts")
+      .select("id, subject, subject_name, chapter, score, total, source, completed_at")
+      .eq("user_id", user.id)
+      .order("completed_at", { ascending: false })
+      .limit(10000);
+    attempts = data ?? [];
+  } catch { attempts = []; }
+
+  // ── Fetch all answers ─────────────────────────────────────────────────────
+  const attemptIds = attempts.map((a) => a.id);
+
+  let answers: { attempt_id: string; subject: string; chapter: string | null; correct: boolean }[] = [];
+  if (attemptIds.length > 0) {
+    try {
+      const { data } = await supabase
+        .from("quiz_answers")
+        .select("attempt_id, subject, chapter, correct")
+        .in("attempt_id", attemptIds)
+        .limit(100000);
+      answers = data ?? [];
+    } catch { answers = []; }
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
       <NavbarClient />
-
       <main className="flex-1 bg-slate-50 px-4 py-8 sm:py-10">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 sm:mb-8">
             <h1 className="text-2xl font-bold sm:text-3xl">Your Analytics</h1>
             <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-              Track your MDCAT preparation progress across all subjects
+              Track your MDCAT preparation — subject-wise, chapter-wise, and overall
             </p>
           </div>
-
-          <AnalyticsDashboard />
+          <AnalyticsDashboard attempts={attempts ?? []} answers={answers} />
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
