@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +11,7 @@ import {
   Card, CardContent, CardDescription,
   CardFooter, CardHeader, CardTitle,
 } from "@/components/ui/card";
-import { Loader2, User, Mail, Phone, GraduationCap, Lock } from "lucide-react";
+import { Loader2, User, Mail, Phone, GraduationCap, Lock, ChevronDown, Check, MapPin } from "lucide-react";
 import { Logo } from "@/components/logo";
 
 const UNIVERSITIES: { group: string; options: string[] }[] = [
@@ -56,6 +56,19 @@ export function SignupForm() {
   const [loading,    setLoading]    = useState(false);
   const [error,      setError]      = useState<string | null>(null);
   const [success,    setSuccess]    = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [uniOpen,    setUniOpen]    = useState(false);
+  const uniRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (uniRef.current && !uniRef.current.contains(e.target as Node)) {
+        setUniOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -80,6 +93,11 @@ export function SignupForm() {
     }
     if (password !== confirm) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (!agreedToTerms) {
+      setError("Please agree to the Terms of Service to continue.");
       return;
     }
 
@@ -209,32 +227,68 @@ export function SignupForm() {
             </div>
 
             {/* Target University */}
-            <div className="space-y-1.5">
-              <Label htmlFor="university" className="text-sm font-medium">Target University</Label>
+            <div className="space-y-1.5" ref={uniRef}>
+              <Label className="text-sm font-medium">Target University</Label>
               <div className="relative">
-                <GraduationCap className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none z-10" />
-                <select
-                  id="university"
-                  value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
-                  required
-                  className="flex h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 appearance-none cursor-pointer text-foreground"
+                <button
+                  type="button"
+                  onClick={() => setUniOpen((o) => !o)}
+                  className={`flex h-10 w-full items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    university ? "text-foreground" : "text-muted-foreground"
+                  } ${uniOpen ? "border-primary ring-2 ring-ring" : "border-input"}`}
                 >
-                  <option value="" disabled>Select your target university…</option>
-                  {UNIVERSITIES.map((group) => (
-                    <optgroup key={group.group} label={group.group}>
-                      {group.options.map((u) => (
-                        <option key={u} value={u}>{u}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                {/* Dropdown arrow */}
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg className="h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
+                  <GraduationCap className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="flex-1 truncate text-left">
+                    {university
+                      ? university.split("—")[0].trim()
+                      : "Select your target university…"}
+                  </span>
+                  {university && (
+                    <span className="hidden shrink-0 truncate text-xs text-muted-foreground sm:block max-w-[180px]">
+                      {university.split("—")[1]?.trim()}
+                    </span>
+                  )}
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${uniOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {uniOpen && (
+                  <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
+                    {UNIVERSITIES.map((group) => (
+                      <div key={group.group}>
+                        {/* Province header */}
+                        <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-3 py-2">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span className="text-xs font-bold uppercase tracking-widest text-primary">{group.group}</span>
+                        </div>
+                        {/* University options */}
+                        {group.options.map((u) => {
+                          const [abbr, rest] = u.split("—").map((s) => s.trim());
+                          const isSelected = university === u;
+                          return (
+                            <button
+                              key={u}
+                              type="button"
+                              onClick={() => { setUniversity(u); setUniOpen(false); }}
+                              className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 ${
+                                isSelected ? "bg-blue-50" : ""
+                              }`}
+                            >
+                              <span className={`inline-flex h-7 w-14 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
+                                isSelected ? "bg-primary text-white" : "bg-slate-100 text-slate-600"
+                              }`}>
+                                {abbr}
+                              </span>
+                              <span className={`flex-1 truncate text-sm ${isSelected ? "font-semibold text-primary" : "text-foreground"}`}>
+                                {rest ?? abbr}
+                              </span>
+                              {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -281,6 +335,27 @@ export function SignupForm() {
               )}
             </div>
 
+            {/* Terms checkbox */}
+            <div className="flex items-start gap-2.5">
+              <input
+                id="terms"
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-primary cursor-pointer"
+              />
+              <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                I agree to the{" "}
+                <Link href="/terms" className="font-medium text-primary hover:underline" target="_blank">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="font-medium text-primary hover:underline" target="_blank">
+                  Privacy Policy
+                </Link>
+              </label>
+            </div>
+
             {/* Error */}
             {error && (
               <div className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive sm:text-sm">
@@ -288,14 +363,10 @@ export function SignupForm() {
               </div>
             )}
 
-            <Button type="submit" className="w-full text-sm" disabled={loading}>
+            <Button type="submit" className="w-full text-sm" disabled={loading || !agreedToTerms}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Create account
             </Button>
-
-            <p className="text-center text-xs text-muted-foreground">
-              By signing up you agree to our terms of service.
-            </p>
           </form>
         </CardContent>
 

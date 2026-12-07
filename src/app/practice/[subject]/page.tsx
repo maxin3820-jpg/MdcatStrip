@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { NavbarClient } from "@/components/layout/navbar-client";
 import { MCQQuiz } from "@/components/practice/mcq-quiz";
-import { mcqData, subjects, type Subject } from "@/lib/mcq-data";
+import { subjects, type Subject, type MCQ } from "@/lib/mcq-data";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
@@ -14,6 +14,8 @@ interface PracticePageProps {
 export function generateStaticParams() {
   return subjects.map((s) => ({ subject: s.slug }));
 }
+
+const letterToIndex: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 };
 
 export default async function PracticePage({ params }: PracticePageProps) {
   const { subject } = await params;
@@ -28,7 +30,31 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
   if (!subjectMeta) notFound();
 
-  const questions = mcqData[slug] || [];
+  // Pull from both practice mcqs and past_papers tables, merge and shuffle
+  const [{ data: practiceRows }, { data: pastRows }] = await Promise.all([
+    supabase
+      .from("mcqs")
+      .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation")
+      .ilike("subject", subjectMeta.name)
+      .eq("status", "Active")
+      .limit(10000),
+    supabase
+      .from("past_papers")
+      .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation")
+      .ilike("subject", subjectMeta.name)
+      .eq("status", "Active")
+      .limit(10000),
+  ]);
+
+  const allRows = [...(practiceRows ?? []), ...(pastRows ?? [])];
+
+  const questions: MCQ[] = allRows.map((r, i) => ({
+    id:           i + 1,
+    question:     r.question,
+    options:      [r.option_a, r.option_b, r.option_c, r.option_d],
+    correctIndex: letterToIndex[String(r.correct_answer).trim().toUpperCase()] ?? 0,
+    explanation:  r.explanation ?? "",
+  }));
 
   // Show "no records found" if no questions available
   if (questions.length === 0) {

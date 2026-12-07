@@ -35,15 +35,15 @@ export default async function AdminOverviewPage() {
     <div className="mx-auto max-w-5xl space-y-6">
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.label} href={s.href}>
-            <div className="rounded-xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+            <div className="rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5">
               <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-lg ${s.bg}`}>
                 <s.icon className={`h-5 w-5 ${s.color}`} />
               </div>
               <p className="text-2xl font-bold text-foreground">{s.value}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground leading-tight">{s.label}</p>
+              <p className="mt-0.5 text-xs leading-tight text-muted-foreground">{s.label}</p>
             </div>
           </Link>
         ))}
@@ -51,30 +51,28 @@ export default async function AdminOverviewPage() {
 
       {/* Recent Users */}
       <div className="rounded-xl border bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b px-6 py-4">
+        <div className="flex items-center justify-between border-b px-4 py-4 sm:px-6">
           <h2 className="font-semibold text-foreground">Recent Sign-ups</h2>
           <Link href="/admin/students" className="text-xs font-medium text-primary hover:underline">View all →</Link>
         </div>
         <div className="divide-y">
           {recentStudents && recentStudents.length > 0 ? recentStudents.map((s) => (
-            <div key={s.id} className="flex items-center justify-between px-6 py-3">
+            <div key={s.id} className="flex items-center justify-between px-4 py-3 sm:px-6">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                   {(s.full_name ?? s.email ?? "?")[0].toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">{s.full_name ?? "—"}</p>
-                  <p className="text-xs text-muted-foreground truncate max-w-[200px]">{s.email}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[180px]">{s.email}</p>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground whitespace-nowrap ml-4">
+              <p className="text-xs text-muted-foreground whitespace-nowrap ml-3">
                 {new Date(s.created_at).toLocaleDateString("en-PK", { day: "numeric", month: "short" })}
               </p>
             </div>
           )) : (
-            <div className="px-6 py-10 text-center text-sm text-muted-foreground">
-              No users yet.
-            </div>
+            <div className="px-6 py-10 text-center text-sm text-muted-foreground">No users yet.</div>
           )}
         </div>
       </div>

@@ -1,27 +1,29 @@
 ﻿import { NavbarClient } from "@/components/layout/navbar-client";
 import { Footer } from "@/components/layout/footer";
-import { CheckCircle2, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { CheckCircle2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { PlanCards } from "@/components/pricing/plan-cards";
 
-const SUPABASE_URL     = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export const dynamic = "force-dynamic";
 
-type Plan = {
+export type Plan = {
   id: string;
   slug: string;
   name: string;
   price: number;
   period: string;
+  duration_days: number;
+  duration_label: string;
   description: string;
   features: string[];
   is_popular: boolean;
   is_active: boolean;
 };
 
-type Offer = {
+export type Offer = {
   id: string;
   label: string;
   discount_pct: number;
@@ -34,37 +36,29 @@ type Offer = {
 };
 
 const FAQ = [
-  { q: "Is the free plan really free forever?",        a: "Yes. No credit card required. You get 5 MCQs per subject and 2 past papers at no cost, forever."           },
-  { q: "How do I upgrade to Pro?",                      a: "Create a free account first, then contact us on WhatsApp to activate your Pro plan."                       },
-  { q: "Can I cancel my Pro subscription anytime?",     a: "Yes. You can cancel anytime and won't be charged again. Access continues until the end of your billing period." },
-  { q: "Is MdcatStrip aligned with the PMC syllabus?", a: "Absolutely. Every question maps to the official PMC MDCAT syllabus across all five subjects."               },
+  { q: "Is the free plan really free forever?",         a: "Yes. No credit card required. You get access to 2 chapters per subject and 1 past paper at no cost, forever."    },
+  { q: "How do I upgrade to Pro?",                      a: "Click the Start Pro button, send payment via JazzCash, and submit your transaction ID. We activate within 24 hours." },
+  { q: "Can I cancel my Pro subscription anytime?",     a: "Yes. You can cancel anytime and won't be charged again. Access continues until the end of your billing period."    },
+  { q: "Is MdcatStrip aligned with the PMC syllabus?",  a: "Absolutely. Every question maps to the official PMC MDCAT syllabus across all five subjects."                     },
 ];
 
-async function getHeaders() {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-  };
-}
-
 export default async function PricingPage() {
-  const headers = await getHeaders();
+  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
   const now = new Date().toISOString();
 
   const [plansRes, offersRes] = await Promise.all([
-    fetch(
-      `${SUPABASE_URL}/rest/v1/pricing_plans?is_active=eq.true&order=price.asc&select=*`,
-      { headers, next: { revalidate: 60 } }
-    ),
-    fetch(
-      `${SUPABASE_URL}/rest/v1/pricing_offers?is_active=eq.true&starts_at=lte.${encodeURIComponent(now)}&ends_at=gte.${encodeURIComponent(now)}&select=*`,
-      { headers, next: { revalidate: 60 } }
-    ),
+    fetch(`${SUPABASE_URL}/rest/v1/pricing_plans?is_active=eq.true&order=price.asc&select=*`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/pricing_offers?is_active=eq.true&starts_at=lte.${encodeURIComponent(now)}&ends_at=gte.${encodeURIComponent(now)}&select=*`, { headers }),
   ]);
 
   const activePlans: Plan[]   = plansRes.ok  ? await plansRes.json()  : [];
   const activeOffers: Offer[] = offersRes.ok ? await offersRes.json() : [];
   const topOffer = activeOffers[0] ?? null;
+
+  // Check if user is logged in
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const isLoggedIn = !!user;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -72,7 +66,7 @@ export default async function PricingPage() {
 
       <main className="flex-1 bg-slate-50">
 
-        {/* Live offer banner */}
+        {/* Offer banner */}
         {topOffer && (
           <div className="bg-primary px-4 py-2.5 text-center text-sm font-medium text-white">
             {topOffer.banner_text || `🎉 ${topOffer.label} — ${topOffer.discount_pct}% off!`}
@@ -99,21 +93,14 @@ export default async function PricingPage() {
 
         <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:py-14">
 
-          {/* Plan cards */}
           {activePlans.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-10">
-              No plans available right now.
-            </p>
+            <p className="py-10 text-center text-sm text-muted-foreground">No plans available right now.</p>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {activePlans.map((plan) => (
-                <PlanCard key={plan.id} plan={plan} offer={topOffer} />
-              ))}
-            </div>
+            <PlanCards plans={activePlans} offer={topOffer} isLoggedIn={isLoggedIn} />
           )}
 
           <p className="mt-6 text-center text-xs text-muted-foreground sm:mt-8 sm:text-sm">
-            All prices in Pakistani Rupees. No hidden charges.
+            All prices in Pakistani Rupees · Activation within 24 hours after payment verification.
           </p>
 
           {/* FAQ */}
@@ -132,72 +119,6 @@ export default async function PricingPage() {
       </main>
 
       <Footer />
-    </div>
-  );
-}
-
-function PlanCard({ plan, offer }: { plan: Plan; offer: Offer | null }) {
-  const offerApplies = offer && (offer.applies_to === "all" || offer.applies_to === plan.slug);
-  const discountedPrice = offerApplies && plan.price > 0
-    ? Math.round(plan.price * (1 - offer.discount_pct / 100))
-    : null;
-
-  return (
-    <div className={`relative flex flex-col rounded-2xl border bg-white p-5 shadow-sm sm:p-7 ${
-      plan.is_popular ? "border-2 border-primary shadow-lg" : ""
-    }`}>
-      {plan.is_popular && (
-        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-white">
-          MOST POPULAR
-        </div>
-      )}
-
-      <p className={`text-xs font-semibold uppercase tracking-wider sm:text-sm ${
-        plan.is_popular ? "text-primary" : "text-muted-foreground"
-      }`}>
-        {plan.name}
-      </p>
-
-      <div className="mt-3">
-        {discountedPrice !== null ? (
-          <div className="flex items-baseline gap-2">
-            <p className="text-3xl font-extrabold sm:text-4xl">Rs {discountedPrice.toLocaleString()}</p>
-            <p className="text-sm font-medium text-muted-foreground line-through">Rs {plan.price.toLocaleString()}</p>
-          </div>
-        ) : (
-          <p className="text-3xl font-extrabold sm:text-4xl">Rs {plan.price.toLocaleString()}</p>
-        )}
-        <p className={`mt-1 text-xs sm:text-sm ${
-          plan.description?.startsWith("Save") ? "font-medium text-green-600" : "text-muted-foreground"
-        }`}>
-          {discountedPrice !== null
-            ? `${offer!.discount_pct}% off — ${offer!.label}`
-            : plan.description}
-        </p>
-      </div>
-
-      <div className="my-5 border-t sm:my-6" />
-
-      <ul className="flex flex-1 flex-col gap-2.5 sm:gap-3">
-        {plan.features.map((f) => (
-          <li key={f} className="flex items-start gap-2 text-xs sm:text-sm">
-            <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${plan.is_popular ? "text-primary" : "text-green-500"}`} />
-            {f}
-          </li>
-        ))}
-      </ul>
-
-      <Link href="/signup" className="mt-6 sm:mt-8">
-        {plan.is_popular ? (
-          <Button className="w-full gap-2 text-xs sm:text-sm">
-            Start {plan.name} <ArrowRight className="h-4 w-4" />
-          </Button>
-        ) : (
-          <Button variant="outline" className="w-full text-xs sm:text-sm">
-            {plan.price === 0 ? "Get started free" : `Get ${plan.name}`}
-          </Button>
-        )}
-      </Link>
     </div>
   );
 }

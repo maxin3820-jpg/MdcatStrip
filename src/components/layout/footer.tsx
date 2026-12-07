@@ -8,32 +8,26 @@ export function Footer() {
 
   return (
     <footer className="border-t bg-white">
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-12">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
         
-        {/* Top section */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Top section — 2 col on mobile, 4 col on desktop */}
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           
-          {/* Brand */}
-          <div className="lg:col-span-1">
+          {/* Brand — full width on mobile */}
+          <div className="col-span-2 lg:col-span-1">
             <Logo size="sm" />
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              Free MDCAT preparation platform for Pakistani medical students. Practice MCQs and past papers.
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed sm:mt-3 sm:text-sm">
+              Free MDCAT preparation platform for Pakistani medical students.
             </p>
-            <div className="mt-4 space-y-2">
-              <a 
-                href="mailto:mdcatstrip@gmail.com" 
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Mail className="h-4 w-4" />
+            <div className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:space-y-2">
+              <a href="mailto:mdcatstrip@gmail.com"
+                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
+                <Mail className="h-3.5 w-3.5" />
                 mdcatstrip@gmail.com
               </a>
-              <a 
-                href="https://wa.me/923001234567" 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Phone className="h-4 w-4" />
+              <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
+                <Phone className="h-3.5 w-3.5" />
                 +92 300 1234567
               </a>
             </div>
@@ -41,8 +35,8 @@ export function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Quick Links</h3>
-            <ul className="mt-4 space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">Links</h3>
+            <ul className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">
               {[
                 { label: "Home",        href: "/" },
                 { label: "Practice",    href: "/practice" },
@@ -50,10 +44,7 @@ export function Footer() {
                 { label: "Pricing",     href: "/pricing" },
               ].map((link) => (
                 <li key={link.href}>
-                  <Link 
-                    href={link.href} 
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                  >
+                  <Link href={link.href} className="text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -63,8 +54,8 @@ export function Footer() {
 
           {/* Subjects */}
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Subjects</h3>
-            <ul className="mt-4 space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">Subjects</h3>
+            <ul className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">
               {[
                 { label: "Biology",           slug: "biology" },
                 { label: "Chemistry",         slug: "chemistry" },
@@ -73,10 +64,7 @@ export function Footer() {
                 { label: "Logical Reasoning", slug: "logical-reasoning" },
               ].map((subject) => (
                 <li key={subject.slug}>
-                  <Link 
-                    href={`/practice/${subject.slug}`} 
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                  >
+                  <Link href={`/practice/${subject.slug}`} className="text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
                     {subject.label}
                   </Link>
                 </li>
@@ -84,10 +72,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Company */}
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Company</h3>
-            <ul className="mt-4 space-y-2">
+          {/* Company — hidden on mobile, shown from sm */}
+          <div className="hidden sm:block">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">Company</h3>
+            <ul className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">
               {[
                 { label: "About Us",       href: "/about" },
                 { label: "Contact",        href: "mailto:mdcatstrip@gmail.com" },
@@ -95,10 +83,7 @@ export function Footer() {
                 { label: "Terms of Use",   href: "/terms" },
               ].map((link) => (
                 <li key={link.href}>
-                  <Link 
-                    href={link.href} 
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                  >
+                  <Link href={link.href} className="text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
                     {link.label}
                   </Link>
                 </li>
@@ -108,16 +93,17 @@ export function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="my-8 border-t" />
+        <div className="my-5 border-t sm:my-8" />
 
         {/* Bottom section */}
-        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <p className="text-xs text-muted-foreground sm:text-sm">
+        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
+          <p className="text-xs text-muted-foreground">
             © {currentYear} MdcatStrip. All rights reserved.
           </p>
-          
-          {/* Social links (placeholder) */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            {/* Privacy & Terms on mobile bottom */}
+            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors sm:hidden">Privacy</Link>
+            <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors sm:hidden">Terms</Link>
             <a 
               href="https://facebook.com" 
               target="_blank" 

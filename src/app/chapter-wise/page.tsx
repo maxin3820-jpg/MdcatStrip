@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 300; // cache for 5 minutes
 
 const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -27,20 +28,37 @@ async function getSubjectChapters() {
     const regRes = await fetch(
       `${SUPABASE_URL}/rest/v1/chapters?is_visible=eq.true&order=subject.asc,sort_order.asc&select=subject,name`,
       {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
         next: { revalidate: 60 },
       }
     );
     if (!regRes.ok) return {};
-    const data: { subject: string; name: string }[] = await regRes.json();
+    const visibleChapters: { subject: string; name: string }[] = await regRes.json();
 
-    // Count per subject
+    // Fetch chapters with MCQs from both tables in parallel (limit=10000 to avoid 1000-row default cap)
+    const [practiceRes, pastRes] = await Promise.all([
+      fetch(
+        `${SUPABASE_URL}/rest/v1/mcqs?chapter=not.is.null&select=subject,chapter&limit=10000`,
+        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 60 } }
+      ),
+      fetch(
+        `${SUPABASE_URL}/rest/v1/past_papers?chapter=not.is.null&select=subject,chapter&limit=10000`,
+        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 60 } }
+      ),
+    ]);
+
+    const practiceRows: { subject: string; chapter: string }[] = practiceRes.ok ? await practiceRes.json() : [];
+    const pastRows:     { subject: string; chapter: string }[] = pastRes.ok     ? await pastRes.json()     : [];
+    const mcqChapterSet = new Set(
+      [...practiceRows, ...pastRows].map(r => `${r.subject}|||${r.chapter}`)
+    );
+
+    // Count subjects that have at least one visible chapter with MCQs
     const map: Record<string, number> = {};
-    data.forEach(({ subject }) => {
-      map[subject] = (map[subject] ?? 0) + 1;
+    visibleChapters.forEach(({ subject, name }) => {
+      if (mcqChapterSet.has(`${subject}|||${name}`)) {
+        map[subject] = (map[subject] ?? 0) + 1;
+      }
     });
     return map;
   } catch {

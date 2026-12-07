@@ -268,13 +268,22 @@ function PlanForm({ initial, onClose }: { initial?: Plan; onClose: () => void })
             <Input id="price" name="price" type="number" min="0" placeholder="999" defaultValue={initial?.price} required />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="period">Billing label</Label>
+            <Label htmlFor="period">Billing label <span className="text-xs text-muted-foreground">(shown after price)</span></Label>
             <select name="period" id="period" defaultValue={initial?.period ?? "month"}
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-              <option value="month">Monthly</option>
-              <option value="year">Yearly</option>
-              <option value="once">One-time</option>
+              <option value="month">/ month</option>
+              <option value="2 months">/ 2 months</option>
+              <option value="3 months">/ 3 months</option>
+              <option value="4 months">/ 4 months</option>
+              <option value="6 months">/ 6 months</option>
+              <option value="8 months">/ 8 months</option>
+              <option value="9 months">/ 9 months</option>
+              <option value="year">/ year</option>
+              <option value="2 years">/ 2 years</option>
+              <option value="once">one-time</option>
+              <option value="lifetime">lifetime</option>
             </select>
+            <p className="text-xs text-muted-foreground">Shows as "Rs 999/<strong>{initial?.period ?? "month"}</strong>" on the pricing card</p>
           </div>
         </div>
 

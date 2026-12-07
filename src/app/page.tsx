@@ -1,17 +1,17 @@
-﻿"use client";
-import Link from "next/link";
+﻿import Link from "next/link";
 import { NavbarClient } from "@/components/layout/navbar-client";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { HeroCTA } from "@/components/home/hero-cta";
 import { Footer } from "@/components/layout/footer";
 import { PaperSetsSection } from "@/components/past-papers/paper-sets-section";
+import { SubjectCards } from "@/components/home/subject-cards";
 import {
   ArrowRight, BookOpen, Target, Zap, FileText,
   CheckCircle2, Lock, Star, Users, Clock, BookMarked,
 } from "lucide-react";
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <NavbarClient />
@@ -19,28 +19,30 @@ export default function HomePage() {
       <main className="flex-1">
 
         {/* ── HERO ───────────────────────────────────────────────────── */}
-        <section className="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-4 py-14 sm:py-20">
+        <section className="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-4xl text-center">
-            <div className="mb-5 flex justify-center"><Logo size="lg" /></div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:text-sm">
-              <Zap className="h-3.5 w-3.5 shrink-0" />
+            {/* Hide logo on mobile — navbar already shows it */}
+            <div className="mb-4 hidden justify-center sm:flex sm:mb-5"><Logo size="lg" /></div>
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:mb-4 sm:text-sm">
+              <Zap className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               Free MDCAT MCQ Practice
             </div>
-            <h1 className="mb-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl lg:text-6xl">
-              Ace Your <span className="text-primary">MDCAT</span> with Confidence
+            <h1 className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground sm:mb-5 sm:text-4xl md:text-5xl lg:text-6xl">
+              Ace Your <span className="text-primary">MDCAT</span><br className="sm:hidden" /> with Confidence
             </h1>
-            <p className="mx-auto mb-8 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mx-auto mb-7 max-w-xl text-sm text-muted-foreground sm:mb-8 sm:text-lg">
               Practice subject-wise MCQs, solve past papers, and track your progress — built for Pakistani medical students.
             </p>
             <HeroCTA />
-            <div className="mt-12 grid grid-cols-3 gap-4 border-t pt-8 sm:gap-6 sm:pt-10">
+            {/* Stats — tighter on mobile */}
+            <div className="mt-8 grid grid-cols-3 gap-2 border-t pt-7 sm:mt-12 sm:gap-6 sm:pt-10">
               {[
                 { value: "5,000+", label: "MCQs"        },
                 { value: "10+",    label: "Past Papers"  },
                 { value: "50k+",   label: "Students"     },
               ].map((s) => (
                 <div key={s.label}>
-                  <p className="text-2xl font-extrabold text-primary sm:text-3xl">{s.value}</p>
+                  <p className="text-xl font-extrabold text-primary sm:text-3xl">{s.value}</p>
                   <p className="text-xs text-muted-foreground sm:text-sm">{s.label}</p>
                 </div>
               ))}
@@ -49,79 +51,48 @@ export default function HomePage() {
         </section>
 
         {/* ── PRACTICE ───────────────────────────────────────────────── */}
-        <section id="practice" className="px-4 py-14 sm:py-20">
+        <section id="practice" className="px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-5xl">
-            <div className="mb-10 text-center sm:mb-12">
-              <span className="mb-3 inline-block rounded-full bg-blue-100 px-4 py-1 text-xs font-semibold text-blue-700 sm:text-sm">Practice</span>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Subject-wise MCQ Practice</h2>
-              <p className="mt-2 text-sm text-muted-foreground sm:mt-3 sm:text-base">All five MDCAT subjects with PMC-aligned questions and instant explanations.</p>
+            <div className="mb-7 text-center sm:mb-12">
+              <span className="mb-2 inline-block rounded-full bg-blue-100 px-4 py-1 text-xs font-semibold text-blue-700 sm:mb-3 sm:text-sm">Practice</span>
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-3xl">Subject-wise MCQ Practice</h2>
+              <p className="mt-1.5 text-sm text-muted-foreground sm:mt-3 sm:text-base">All five MDCAT subjects with PMC-aligned questions.</p>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                { icon: "🧬", name: "Biology",           slug: "biology",          count: "1,800+", color: "border-green-200  bg-green-50  hover:border-green-400",  badge: "Most Questions", badgeColor: "bg-green-100  text-green-700"  },
-                { icon: "⚗️", name: "Chemistry",         slug: "chemistry",        count: "1,200+", color: "border-blue-200   bg-blue-50   hover:border-blue-400",   badge: "High Weightage", badgeColor: "bg-blue-100   text-blue-700"   },
-                { icon: "⚛️", name: "Physics",           slug: "physics",          count: "800+",   color: "border-purple-200 bg-purple-50 hover:border-purple-400", badge: "Numerical Focus",badgeColor: "bg-purple-100 text-purple-700" },
-                { icon: "📖", name: "English",           slug: "english",          count: "600+",   color: "border-yellow-200 bg-yellow-50 hover:border-yellow-400", badge: "Vocab & Grammar",badgeColor: "bg-yellow-100 text-yellow-700" },
-                { icon: "🧩", name: "Logical Reasoning", slug: "logical-reasoning",count: "500+",   color: "border-red-200    bg-red-50    hover:border-red-400",    badge: "Pattern Based",  badgeColor: "bg-red-100    text-red-700"    },
-              ].map((s) => (
-                <Link href={`/practice/${s.slug}`} key={s.slug}>
-                  <div className={`group flex flex-col gap-3 rounded-xl border-2 p-4 transition-all duration-200 hover:shadow-md sm:gap-4 sm:p-5 ${s.color}`}>
-                    <div className="flex items-start justify-between">
-                      <span className="text-3xl sm:text-4xl">{s.icon}</span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${s.badgeColor}`}>{s.badge}</span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-foreground">{s.name}</h3>
-                      <p className="text-xs text-muted-foreground sm:text-sm">{s.count} questions</p>
-                    </div>
-                    <div className="flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:text-sm">
-                      Start practice <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
-              <div className="flex flex-col gap-2.5 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-4 sm:gap-3 sm:p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 sm:text-sm">Every quiz includes</p>
-                {["Instant correct / wrong feedback","Detailed explanation per question","Session score summary","Retry any quiz anytime"].map((f) => (
-                  <div key={f} className="flex items-start gap-2 text-xs text-slate-600 sm:text-sm">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />{f}
-                  </div>
-                ))}
-              </div>
-            </div>
+            {/* Subject cards with live counts */}
+            <SubjectCards />
           </div>
         </section>
 
         {/* ── PAST PAPERS ────────────────────────────────────────────── */}
-        <section id="past-papers" className="bg-slate-50 px-4 py-14 sm:py-20">
+        <section id="past-papers" className="bg-slate-50 px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-5xl">
-            <div className="mb-10 text-center sm:mb-12">
-              <span className="mb-3 inline-block rounded-full bg-indigo-100 px-4 py-1 text-xs font-semibold text-indigo-700 sm:text-sm">Past Papers</span>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Solve Real MDCAT Past Papers</h2>
-              <p className="mt-2 text-sm text-muted-foreground sm:mt-3 sm:text-base">Full papers from previous years under timed, exam-like conditions.</p>
+            <div className="mb-7 text-center sm:mb-12">
+              <span className="mb-2 inline-block rounded-full bg-indigo-100 px-4 py-1 text-xs font-semibold text-indigo-700 sm:mb-3 sm:text-sm">Past Papers</span>
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-3xl">Solve Real MDCAT Past Papers</h2>
+              <p className="mt-1.5 text-sm text-muted-foreground sm:mt-3 sm:text-base">Full papers under timed, exam-like conditions.</p>
             </div>
             <PaperSetsSection />
           </div>
         </section>
 
         {/* ── ABOUT ──────────────────────────────────────────────────── */}
-        <section id="about" className="px-4 py-14 sm:py-20">
+        <section id="about" className="px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-5xl">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
               <div>
-                <span className="mb-3 inline-block rounded-full bg-green-100 px-4 py-1 text-xs font-semibold text-green-700 sm:text-sm">About MdcatStrip</span>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Built by students, <span className="text-primary">for students</span></h2>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">MdcatStrip was created to give every Pakistani medical aspirant access to high-quality MDCAT preparation — without expensive coaching centres or cluttered apps.</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">Our MCQs are carefully mapped to the PMC MDCAT syllabus, with clear explanations so you understand the concept, not just memorise the answer.</p>
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
+                <span className="mb-2 inline-block rounded-full bg-green-100 px-4 py-1 text-xs font-semibold text-green-700 sm:mb-3 sm:text-sm">About MdcatStrip</span>
+                <h2 className="mt-2 text-xl font-extrabold tracking-tight sm:text-3xl">Built by students, <span className="text-primary">for students</span></h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">MdcatStrip was created to give every Pakistani medical aspirant access to high-quality MDCAT preparation — without expensive coaching centres or cluttered apps.</p>
+                <p className="mt-2 hidden text-sm leading-relaxed text-muted-foreground sm:mt-3 sm:block sm:text-base">Our MCQs are carefully mapped to the PMC MDCAT syllabus, with clear explanations so you understand the concept, not just memorise the answer.</p>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-8 sm:gap-4">
                   {[
-                    { icon: <BookMarked className="h-4 w-4 text-primary sm:h-5 sm:w-5" />, label: "PMC Syllabus Aligned" },
-                    { icon: <Users      className="h-4 w-4 text-primary sm:h-5 sm:w-5" />, label: "50,000+ Students"     },
-                    { icon: <Target     className="h-4 w-4 text-primary sm:h-5 sm:w-5" />, label: "Instant Feedback"     },
-                    { icon: <Star       className="h-4 w-4 text-primary sm:h-5 sm:w-5" />, label: "Expert-reviewed MCQs" },
+                    { icon: <BookMarked className="h-4 w-4 text-primary" />, label: "PMC Aligned"          },
+                    { icon: <Users      className="h-4 w-4 text-primary" />, label: "50,000+ Students"     },
+                    { icon: <Target     className="h-4 w-4 text-primary" />, label: "Instant Feedback"     },
+                    { icon: <Star       className="h-4 w-4 text-primary" />, label: "Expert-reviewed MCQs" },
                   ].map((item) => (
-                    <div key={item.label} className="flex items-center gap-2 rounded-lg border bg-slate-50 p-2.5 sm:gap-3 sm:p-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 sm:h-9 sm:w-9">{item.icon}</div>
+                    <div key={item.label} className="flex items-center gap-2 rounded-lg border bg-slate-50 p-2.5 sm:p-3">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 sm:h-9 sm:w-9">{item.icon}</div>
                       <span className="text-xs font-medium sm:text-sm">{item.label}</span>
                     </div>
                   ))}
@@ -134,7 +105,7 @@ export default function HomePage() {
                   { icon: "⚛️", subject: "Physics",   stat: "800+ MCQs",   color: "bg-purple-50 border-purple-200" },
                   { icon: "📖", subject: "English",   stat: "600+ MCQs",   color: "bg-yellow-50 border-yellow-200" },
                 ].map((s) => (
-                  <div key={s.subject} className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center sm:p-5 ${s.color}`}>
+                  <div key={s.subject} className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-3.5 text-center sm:gap-2 sm:p-5 ${s.color}`}>
                     <span className="text-2xl sm:text-3xl">{s.icon}</span>
                     <p className="text-xs font-semibold sm:text-sm">{s.subject}</p>
                     <p className="text-xs text-muted-foreground">{s.stat}</p>
@@ -146,53 +117,78 @@ export default function HomePage() {
         </section>
 
         {/* ── PRICING ────────────────────────────────────────────────── */}
-        <section id="pricing" className="bg-gradient-to-br from-slate-50 to-blue-50 px-4 py-14 sm:py-20">
+        <section id="pricing" className="bg-gradient-to-br from-slate-50 to-blue-50 px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-4xl">
-            <div className="mb-10 text-center sm:mb-12">
-              <span className="mb-3 inline-block rounded-full bg-blue-100 px-4 py-1 text-xs font-semibold text-blue-700 sm:text-sm">Pricing</span>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Simple, honest pricing</h2>
-              <p className="mt-2 text-sm text-muted-foreground sm:mt-3 sm:text-base">Start free. Upgrade when you need more.</p>
+            <div className="mb-7 text-center sm:mb-12">
+              <span className="mb-2 inline-block rounded-full bg-blue-100 px-4 py-1 text-xs font-semibold text-blue-700 sm:mb-3 sm:text-sm">Pricing</span>
+              <h2 className="text-xl font-extrabold tracking-tight sm:text-3xl">Simple, honest pricing</h2>
+              <p className="mt-1.5 text-sm text-muted-foreground sm:mt-3 sm:text-base">Start free. Upgrade when you need more.</p>
             </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              <div className="flex flex-col rounded-2xl border bg-white p-5 shadow-sm sm:p-7">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Free</p>
-                <p className="mt-3 text-3xl font-extrabold sm:text-4xl">Rs 0</p>
-                <p className="mt-1 text-xs text-muted-foreground sm:text-sm">Forever free</p>
-                <div className="my-5 border-t sm:my-6" />
-                <ul className="flex flex-1 flex-col gap-2.5 sm:gap-3">
-                  {["5 MCQs per subject","2 past papers (2022–2023)","Instant answer feedback","Session score summary"].map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs sm:text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />{f}</li>
+            {/* Mobile: horizontal scroll chips instead of full stacked cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {/* Free */}
+              <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
+                <div className="flex items-center justify-between sm:block">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Free</p>
+                    <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 0</p>
+                  </div>
+                  <Link href="/signup" className="sm:hidden">
+                    <button className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700">Start free</button>
+                  </Link>
+                </div>
+                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                  {["5 MCQs per subject","2 past papers","Instant feedback","Score summary"].map((f) => (
+                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
                   ))}
                 </ul>
-                <Link href="/signup" className="mt-6 sm:mt-8"><Button variant="outline" className="w-full text-xs sm:text-sm">Get started free</Button></Link>
+                <Link href="/signup" className="mt-5 hidden sm:block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get started free</Button></Link>
               </div>
-              <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-white p-5 shadow-lg sm:p-7">
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-white">MOST POPULAR</div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">Pro</p>
-                <p className="mt-3 text-3xl font-extrabold sm:text-4xl">Rs 999</p>
-                <p className="mt-1 text-xs text-muted-foreground sm:text-sm">per month</p>
-                <div className="my-5 border-t sm:my-6" />
-                <ul className="flex flex-1 flex-col gap-2.5 sm:gap-3">
-                  {["Unlimited MCQs — all subjects","All past papers (2018–2023)","Timed exam simulation","Detailed performance analytics","Weak topic identification","Priority support"].map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs sm:text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{f}</li>
+
+              {/* Pro */}
+              <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-white p-4 shadow-lg sm:p-7">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-0.5 text-[10px] font-bold text-white sm:text-xs">MOST POPULAR</div>
+                <div className="flex items-center justify-between sm:block">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">Pro</p>
+                    <div className="flex items-baseline gap-1.5">
+                      <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 999</p>
+                      <span className="text-xs text-muted-foreground">/mo</span>
+                    </div>
+                  </div>
+                  <Link href="/signup" className="sm:hidden">
+                    <button className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-white">Start Pro</button>
+                  </Link>
+                </div>
+                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                  {["Unlimited MCQs","All past papers","Exam simulation","Performance analytics","Weak topic ID","Priority support"].map((f) => (
+                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />{f}</li>
                   ))}
                 </ul>
-                <Link href="/signup" className="mt-6 sm:mt-8"><Button className="w-full gap-2 text-xs sm:text-sm">Start Pro <ArrowRight className="h-4 w-4" /></Button></Link>
+                <Link href="/signup" className="mt-5 hidden sm:block"><Button className="w-full gap-2 text-xs sm:text-sm">Start Pro <ArrowRight className="h-4 w-4" /></Button></Link>
               </div>
-              <div className="flex flex-col rounded-2xl border bg-white p-5 shadow-sm sm:p-7">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Annual</p>
-                <p className="mt-3 text-3xl font-extrabold sm:text-4xl">Rs 7,999</p>
-                <p className="mt-1 text-xs font-medium text-green-600 sm:text-sm">Save Rs 3,989 vs monthly</p>
-                <div className="my-5 border-t sm:my-6" />
-                <ul className="flex flex-1 flex-col gap-2.5 sm:gap-3">
-                  {["Everything in Pro","12 months access","Downloadable PDF notes","Chapter-wise tests","Mock MDCAT exams","1-on-1 doubt sessions"].map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs sm:text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />{f}</li>
+
+              {/* Annual */}
+              <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
+                <div className="flex items-center justify-between sm:block">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Annual</p>
+                    <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 7,999</p>
+                    <p className="text-xs font-medium text-green-600">Save Rs 3,989</p>
+                  </div>
+                  <Link href="/signup" className="sm:hidden">
+                    <button className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700">Get Annual</button>
+                  </Link>
+                </div>
+                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                  {["Everything in Pro","12 months access","PDF notes","Chapter-wise tests","Mock exams","1-on-1 doubt sessions"].map((f) => (
+                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
                   ))}
                 </ul>
-                <Link href="/signup" className="mt-6 sm:mt-8"><Button variant="outline" className="w-full text-xs sm:text-sm">Get Annual</Button></Link>
+                <Link href="/signup" className="mt-5 hidden sm:block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get Annual</Button></Link>
               </div>
             </div>
-            <p className="mt-6 text-center text-xs text-muted-foreground sm:mt-8 sm:text-sm">All prices in Pakistani Rupees. No hidden charges.</p>
+            <p className="mt-5 text-center text-xs text-muted-foreground sm:mt-8 sm:text-sm">All prices in Pakistani Rupees. No hidden charges.</p>
           </div>
         </section>
 

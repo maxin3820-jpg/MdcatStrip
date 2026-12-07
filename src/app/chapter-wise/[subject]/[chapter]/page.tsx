@@ -33,13 +33,27 @@ export default async function ChapterQuizPage({ params }: Props) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  // Fetch MCQs for this chapter
-  const { data: mcqs } = await supabase
-    .from("past_papers")
-    .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation, difficulty, topic")
-    .eq("subject", meta.name)
-    .eq("chapter", chapter)
-    .order("mcq_id");
+  // Fetch MCQs for this chapter from both practice and past_papers tables
+  const [{ data: practiceRows }, { data: pastRows }] = await Promise.all([
+    supabase
+      .from("mcqs")
+      .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation, difficulty, topic")
+      .eq("subject", meta.name)
+      .eq("chapter", chapter)
+      .eq("status", "Active")
+      .order("mcq_id")
+      .limit(10000),
+    supabase
+      .from("past_papers")
+      .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation, difficulty, topic")
+      .eq("subject", meta.name)
+      .eq("chapter", chapter)
+      .eq("status", "Active")
+      .order("mcq_id")
+      .limit(10000),
+  ]);
+
+  const mcqs = [...(practiceRows ?? []), ...(pastRows ?? [])];
 
   if (!mcqs || mcqs.length === 0) {
     return (
