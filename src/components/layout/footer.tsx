@@ -10,8 +10,8 @@ export function Footer() {
     <footer className="border-t bg-white">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
         
-        {/* Top section — 2 col on mobile, 4 col on desktop */}
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Top section — brand full-width on mobile, 4-col on lg */}
+        <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
           
           {/* Brand — full width on mobile */}
           <div className="col-span-2 lg:col-span-1">
@@ -72,8 +72,8 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Company — hidden on mobile, shown from sm */}
-          <div className="hidden sm:block">
+          {/* Company */}
+          <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground sm:text-sm">Company</h3>
             <ul className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">
               {[
@@ -89,8 +89,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
+          </div>        </div>
 
         {/* Divider */}
         <div className="my-5 border-t sm:my-8" />
@@ -101,9 +100,6 @@ export function Footer() {
             © {currentYear} MdcatStrip. All rights reserved.
           </p>
           <div className="flex items-center gap-3">
-            {/* Privacy & Terms on mobile bottom */}
-            <Link href="/privacy" className="text-xs text-muted-foreground hover:text-primary transition-colors sm:hidden">Privacy</Link>
-            <Link href="/terms" className="text-xs text-muted-foreground hover:text-primary transition-colors sm:hidden">Terms</Link>
             <a 
               href="https://facebook.com" 
               target="_blank" 

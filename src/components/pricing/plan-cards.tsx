@@ -26,7 +26,7 @@ export function PlanCards({ plans, offer, isLoggedIn }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {plans.map((plan) => {
           const offerApplies = offer && (offer.applies_to === "all" || offer.applies_to === plan.slug);
           const finalPrice = offerApplies && plan.price > 0
@@ -41,7 +41,7 @@ export function PlanCards({ plans, offer, isLoggedIn }: Props) {
               }`}
             >
               {plan.is_popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-1 text-xs font-bold text-white">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-0.5 text-[10px] font-bold text-white sm:text-xs sm:-top-3.5 sm:px-4 sm:py-1">
                   MOST POPULAR
                 </div>
               )}

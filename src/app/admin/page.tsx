@@ -35,14 +35,14 @@ export default async function AdminOverviewPage() {
     <div className="mx-auto max-w-5xl space-y-6">
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.label} href={s.href}>
-            <div className="rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:p-5">
-              <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-lg ${s.bg}`}>
-                <s.icon className={`h-5 w-5 ${s.color}`} />
+            <div className="rounded-xl border bg-white p-3 shadow-sm transition-shadow hover:shadow-md sm:p-5">
+              <div className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${s.bg}`}>
+                <s.icon className={`h-4 w-4 ${s.color}`} />
               </div>
-              <p className="text-2xl font-bold text-foreground">{s.value}</p>
+              <p className="text-xl font-bold text-foreground sm:text-2xl">{s.value}</p>
               <p className="mt-0.5 text-xs leading-tight text-muted-foreground">{s.label}</p>
             </div>
           </Link>
@@ -64,7 +64,7 @@ export default async function AdminOverviewPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">{s.full_name ?? "—"}</p>
-                  <p className="text-xs text-muted-foreground truncate max-w-[180px]">{s.email}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[140px] sm:max-w-[200px]">{s.email}</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground whitespace-nowrap ml-3">

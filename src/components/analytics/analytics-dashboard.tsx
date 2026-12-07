@@ -193,7 +193,7 @@ function ActivityChart({ data }: { data: { date: string; sessions: number }[] })
   return (
     <div className="rounded-xl border bg-white p-4 shadow-sm sm:p-5">
       <p className="mb-4 text-sm font-semibold">Activity — last 14 days</p>
-      <div className="flex h-20 items-end gap-1">
+      <div className="flex h-24 sm:h-20 items-end gap-1">
         {data.map((day) => {
           const h = Math.round((day.sessions / max) * 100);
           return (
@@ -361,7 +361,7 @@ export function AnalyticsDashboard({ attempts, answers }: Props) {
     <div className="space-y-6 sm:space-y-8">
 
       {/* ── Overview: ring + stat cards ── */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border bg-white p-6 shadow-sm lg:col-span-1">
           <AccuracyRing pct={overallAcc} />
           <div className="text-center">
@@ -372,7 +372,7 @@ export function AnalyticsDashboard({ attempts, answers }: Props) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 lg:col-span-2 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 md:col-span-2 sm:gap-4">
           <StatCard icon={<BookOpen className="h-4 w-4 text-primary" />} label="MCQs Attempted" value={totalAttempted.toLocaleString()} sub="questions answered" />
           <StatCard icon={<CheckCircle2 className="h-4 w-4 text-green-500" />} label="Correct" value={totalCorrect.toLocaleString()} sub={`out of ${totalAttempted.toLocaleString()}`} accent="text-green-600" />
           <StatCard icon={<XCircle className="h-4 w-4 text-red-400" />} label="Incorrect" value={totalIncorrect.toLocaleString()} sub="questions to review" accent="text-red-500" />
@@ -450,9 +450,9 @@ export function AnalyticsDashboard({ attempts, answers }: Props) {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <span className="text-base">{meta?.icon ?? "📚"}</span>
-                          <div className="min-w-0">
-                            <p className="font-medium leading-tight">{s.subject}</p>
-                            {s.chapter && <p className="text-xs text-muted-foreground truncate max-w-[140px]">{s.chapter}</p>}
+                          <div className="min-w-0 max-w-[120px] sm:max-w-none">
+                            <p className="font-medium leading-tight truncate">{s.subject}</p>
+                            {s.chapter && <p className="text-xs text-muted-foreground truncate max-w-[110px] sm:max-w-[200px]">{s.chapter}</p>}
                           </div>
                         </div>
                       </td>

@@ -1,11 +1,8 @@
 ﻿import { NavbarClient } from "@/components/layout/navbar-client";
 import { Footer } from "@/components/layout/footer";
-import { CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PlanCards } from "@/components/pricing/plan-cards";
-
-const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+import { fetchActivePlans, fetchActiveOffer } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -43,21 +40,14 @@ const FAQ = [
 ];
 
 export default async function PricingPage() {
-  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
-  const now = new Date().toISOString();
+  const supabase = await createClient();
 
-  const [plansRes, offersRes] = await Promise.all([
-    fetch(`${SUPABASE_URL}/rest/v1/pricing_plans?is_active=eq.true&order=price.asc&select=*`, { headers }),
-    fetch(`${SUPABASE_URL}/rest/v1/pricing_offers?is_active=eq.true&starts_at=lte.${encodeURIComponent(now)}&ends_at=gte.${encodeURIComponent(now)}&select=*`, { headers }),
+  const [{ data: { user } }, activePlans, topOffer] = await Promise.all([
+    supabase.auth.getUser(),
+    fetchActivePlans(),
+    fetchActiveOffer(),
   ]);
 
-  const activePlans: Plan[]   = plansRes.ok  ? await plansRes.json()  : [];
-  const activeOffers: Offer[] = offersRes.ok ? await offersRes.json() : [];
-  const topOffer = activeOffers[0] ?? null;
-
-  // Check if user is logged in
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
   const isLoggedIn = !!user;
 
   return (

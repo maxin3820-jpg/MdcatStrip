@@ -5,7 +5,7 @@ export default function AdminSubjectsPage() {
     <div className="mx-auto max-w-5xl space-y-5">
 
       {/* Subject summary cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
         {subjects.map((s) => (
           <div key={s.slug} className="rounded-xl border bg-white p-4 text-center shadow-sm">
             <span className="text-3xl">{s.icon}</span>
@@ -38,7 +38,7 @@ export default function AdminSubjectsPage() {
                 </span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-foreground">{q.question}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-2">
+                  <div className="mt-1.5 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-2">
                     {q.options.map((opt, idx) => (
                       <span key={idx}
                         className={`rounded-md px-2 py-0.5 text-xs ${

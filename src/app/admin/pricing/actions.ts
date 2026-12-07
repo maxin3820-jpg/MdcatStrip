@@ -26,6 +26,8 @@ export async function upsertPlan(formData: FormData) {
 
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }
 
 export async function deletePlan(id: string) {
@@ -33,6 +35,8 @@ export async function deletePlan(id: string) {
   const { error } = await supabase.from("pricing_plans").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }
 
 export async function togglePlan(id: string, current: boolean) {
@@ -40,6 +44,8 @@ export async function togglePlan(id: string, current: boolean) {
   const { error } = await supabase.from("pricing_plans").update({ is_active: !current }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }
 
 /* ── Offers ─────────────────────────────────────────────────────── */
@@ -64,6 +70,8 @@ export async function upsertOffer(formData: FormData) {
 
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }
 
 export async function deleteOffer(id: string) {
@@ -71,6 +79,8 @@ export async function deleteOffer(id: string) {
   const { error } = await supabase.from("pricing_offers").delete().eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }
 
 export async function toggleOffer(id: string, current: boolean) {
@@ -78,4 +88,6 @@ export async function toggleOffer(id: string, current: boolean) {
   const { error } = await supabase.from("pricing_offers").update({ is_active: !current }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/pricing");
+  revalidatePath("/pricing");
+  revalidatePath("/");
 }

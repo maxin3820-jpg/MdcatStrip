@@ -350,9 +350,9 @@ function PlanForm({ initial, onClose }: { initial?: Plan; onClose: () => void })
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button type="submit" disabled={pending} className="gap-2 min-w-[110px]">
+        <div className="flex flex-col-reverse gap-2 border-t pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" onClick={onClose} disabled={pending} className="w-full sm:w-auto">Cancel</Button>
+          <Button type="submit" disabled={pending} className="w-full gap-2 sm:w-auto sm:min-w-[110px]">
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {initial ? "Save changes" : "Create plan"}
           </Button>
@@ -558,9 +558,9 @@ function OfferForm({ initial, onClose }: { initial?: Offer; onClose: () => void 
           Active (enable this offer)
         </label>
 
-        <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button type="submit" disabled={pending} className="gap-2 min-w-[110px]">
+        <div className="flex flex-col-reverse gap-2 border-t pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" onClick={onClose} disabled={pending} className="w-full sm:w-auto">Cancel</Button>
+          <Button type="submit" disabled={pending} className="w-full gap-2 sm:w-auto sm:min-w-[110px]">
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {initial ? "Save changes" : "Create offer"}
           </Button>

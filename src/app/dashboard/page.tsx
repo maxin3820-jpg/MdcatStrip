@@ -51,16 +51,16 @@ export default async function DashboardPage() {
           {/* Stats */}
           <div className="mb-6 grid grid-cols-3 gap-3 sm:mb-8 sm:gap-4">
             <div className="rounded-xl border bg-background p-3 shadow-sm sm:p-4">
-              <p className="text-xs text-muted-foreground sm:text-sm">Subjects</p>
+              <p className="text-xs text-muted-foreground">Subjects</p>
               <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">{subjects.length}</p>
             </div>
             <div className="rounded-xl border bg-background p-3 shadow-sm sm:p-4">
-              <p className="text-xs text-muted-foreground sm:text-sm">Total Qs</p>
-              <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">25</p>
+              <p className="text-xs text-muted-foreground">Chapters</p>
+              <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">Free</p>
             </div>
             <div className="rounded-xl border bg-background p-3 shadow-sm sm:p-4">
-              <p className="text-xs text-muted-foreground sm:text-sm">Per subject</p>
-              <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">5</p>
+              <p className="text-xs text-muted-foreground">Track</p>
+              <p className="mt-1 text-2xl font-bold text-primary sm:text-3xl">Progress</p>
             </div>
           </div>
 

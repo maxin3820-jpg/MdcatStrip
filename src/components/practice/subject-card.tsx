@@ -21,7 +21,7 @@ export function SubjectCard({ slug, name, icon, color }: SubjectCardProps) {
       )}>
         <div className="flex items-start justify-between">
           <span className="text-3xl sm:text-4xl">{icon}</span>
-          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 sm:h-5 sm:w-5" />
+          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:h-5 sm:w-5" />
         </div>
         <div>
           <h3 className="font-semibold text-sm text-foreground sm:text-base">{name}</h3>

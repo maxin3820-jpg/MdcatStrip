@@ -68,7 +68,7 @@ export async function SubjectCards() {
   const counts = await getMCQCounts();
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
       {SUBJECTS.map((s) => {
         const rawCount = counts[s.name] ?? 0;
         const displayCount = rawCount > 0 ? formatCount(rawCount) : "Coming soon";
@@ -84,7 +84,7 @@ export async function SubjectCards() {
                 <h3 className="text-sm font-bold text-foreground sm:text-base">{s.name}</h3>
                 <p className="text-xs text-muted-foreground">{displayCount} questions</p>
               </div>
-              <div className="flex items-center gap-1 text-xs font-medium text-primary sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+              <div className="flex items-center gap-1 text-xs font-medium text-primary opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
                 Practice <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </div>
             </div>
@@ -93,7 +93,7 @@ export async function SubjectCards() {
       })}
 
       {/* "Every quiz includes" info card */}
-      <div className="col-span-2 flex flex-col gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-3.5 sm:col-span-1 sm:gap-3 sm:p-5">
+      <div className="col-span-2 flex flex-col gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 p-3.5 sm:col-span-1 lg:col-span-1 sm:gap-3 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Every quiz includes</p>
         {["Instant feedback", "Explanation per question", "Score summary", "Retry anytime"].map((f) => (
           <div key={f} className="flex items-center gap-2 text-xs text-slate-600">

@@ -47,15 +47,15 @@ export function ChaptersAdmin({
     <div className="mx-auto max-w-5xl space-y-5">
 
       {/* Summary */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {[
           { label: "Total Chapters", value: chapters.length,  color: "text-indigo-600" },
           { label: "Visible",        value: totalVisible,      color: "text-green-600"  },
           { label: "Hidden",         value: totalHidden,       color: "text-slate-500"  },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border bg-white p-4 text-center shadow-sm sm:p-5">
-            <p className={`text-3xl font-extrabold ${s.color}`}>{s.value}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
+          <div key={s.label} className="rounded-xl border bg-white p-3 text-center shadow-sm sm:p-5">
+            <p className={`text-2xl font-extrabold sm:text-3xl ${s.color}`}>{s.value}</p>
+            <p className="mt-1 text-xs text-muted-foreground leading-tight">{s.label}</p>
           </div>
         ))}
       </div>
@@ -102,8 +102,11 @@ function SubjectGroup({
         <span className="text-xl">{meta.icon}</span>
         <div className="flex-1 min-w-0">
           <span className="font-semibold text-foreground">{subject}</span>
-          <span className="ml-2 text-xs text-muted-foreground">
+          <span className="ml-2 hidden text-xs text-muted-foreground sm:inline">
             {chapters.length} chapters · {visible} visible · {totalMCQs} MCQs
+          </span>
+          <span className="ml-2 text-xs text-muted-foreground sm:hidden">
+            {chapters.length} ch · {visible} visible
           </span>
         </div>
         {open

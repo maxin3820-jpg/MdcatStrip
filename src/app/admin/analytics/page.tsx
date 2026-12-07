@@ -50,21 +50,21 @@ export default async function AdminAnalyticsPage() {
     <div className="mx-auto max-w-5xl space-y-5">
 
       {/* Summary */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-4">
         {[
           { label: "Total Users",       value: total,                    color: "text-blue-600"   },
           { label: "Confirmed Emails",  value: confirmed,                color: "text-green-600"  },
           { label: "Practice MCQs",     value: mcqCount ?? 0,            color: "text-purple-600" },
           { label: "Past Paper MCQs",   value: pastPaperCount ?? 0,      color: "text-indigo-600" },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border bg-white p-5 shadow-sm text-center">
-            <p className={`text-3xl font-extrabold ${s.color}`}>{s.value}</p>
+          <div key={s.label} className="rounded-xl border bg-white p-4 shadow-sm text-center">
+            <p className={`text-2xl font-extrabold sm:text-3xl ${s.color}`}>{s.value}</p>
             <p className="mt-1 text-xs text-muted-foreground leading-tight">{s.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
         {/* Signups by month */}
         <div className="rounded-xl border bg-white p-6 shadow-sm">
@@ -115,8 +115,8 @@ export default async function AdminAnalyticsPage() {
         </div>
 
         {/* Past papers subject breakdown */}
-        <div className="rounded-xl border bg-white p-6 shadow-sm lg:col-span-2">
-          <h2 className="mb-5 font-semibold text-foreground">Past Paper MCQs by Subject</h2>
+        <div className="rounded-xl border bg-white p-5 shadow-sm md:col-span-2">
+          <h2 className="mb-4 font-semibold text-foreground">Past Paper MCQs by Subject</h2>
           {subjStats.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {subjStats.map(([subj, count]) => (

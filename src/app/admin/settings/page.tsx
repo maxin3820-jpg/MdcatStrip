@@ -35,12 +35,14 @@ export default async function AdminSettingsPage() {
             { key: "Site URL",     value: process.env.NEXT_PUBLIC_SITE_URL ?? "Not set",      file: ".env.local"        },
             { key: "Next.js",      value: "16.5.0",                                          file: "package.json"      },
           ].map((c) => (
-            <div key={c.key} className="flex items-center justify-between rounded-lg border bg-slate-50 px-4 py-3">
-              <div>
-                <p className="text-xs text-muted-foreground">{c.key}</p>
-                <p className="text-sm font-medium text-foreground">{c.value}</p>
+            <div key={c.key} className="rounded-lg border bg-slate-50 px-4 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">{c.key}</p>
+                  <p className="text-sm font-medium text-foreground break-all">{c.value}</p>
+                </div>
+                <code className="shrink-0 text-xs text-muted-foreground">{c.file}</code>
               </div>
-              <code className="text-xs text-muted-foreground">{c.file}</code>
             </div>
           ))}
         </div>

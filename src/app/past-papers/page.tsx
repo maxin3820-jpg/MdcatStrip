@@ -151,7 +151,7 @@ export default async function PastPapersPage() {
 
           {/* Upgrade banner if non-premium and there are locked papers */}
           {!isPremium && list.some(p => p.sort_order > 1) && (
-            <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-6 text-center sm:flex-row sm:text-left">
+            <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-5 text-center sm:flex-row sm:px-5 sm:py-6 sm:text-left">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-100">
                 <Lock className="h-6 w-6 text-amber-600" />
               </div>

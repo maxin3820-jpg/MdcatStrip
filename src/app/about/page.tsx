@@ -73,7 +73,7 @@ export default function AboutPage() {
 
           <div className="rounded-2xl border bg-white p-6 shadow-sm sm:p-8">
             <h2 className="text-xl font-bold sm:text-2xl mb-5">Subjects Covered</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
               {[
                 { icon: "🧬", subject: "Biology",           stat: "1,800+ MCQs", color: "bg-green-50  border-green-200"  },
                 { icon: "⚗️", subject: "Chemistry",         stat: "1,200+ MCQs", color: "bg-blue-50   border-blue-200"   },

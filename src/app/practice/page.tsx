@@ -45,7 +45,7 @@ export default function PracticeLandingPage() {
                     <h3 className="font-bold text-foreground">{s.name}</h3>
                     <p className="text-xs text-muted-foreground sm:text-sm">{s.count} questions</p>
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:text-sm">
+                  <div className="flex items-center gap-1 text-xs font-medium text-primary opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:text-sm">
                     Start practice <ArrowRight className="h-3.5 w-3.5" />
                   </div>
                 </div>

@@ -51,9 +51,9 @@ export function PaperSetsAdmin({ papers }: { papers: PaperSet[] }) {
         </div>
       )}
 
-      {/* Table */}
+      {/* Desktop table */}
       {papers.length > 0 && (
-        <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
+        <div className="hidden sm:block rounded-xl border bg-white shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -132,6 +132,62 @@ export function PaperSetsAdmin({ papers }: { papers: PaperSet[] }) {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Mobile cards */}
+      {papers.length > 0 && (
+        <div className="sm:hidden space-y-3">
+          {papers.map((p) => (
+            <div key={p.id} className={`rounded-xl border bg-white p-4 shadow-sm space-y-3 ${!p.is_active ? "opacity-60" : ""}`}>
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50">
+                  <FileText className="h-5 w-5 text-indigo-500" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-foreground truncate">{p.title}</p>
+                  <p className="text-xs text-muted-foreground">{p.year} · {p.province}</p>
+                </div>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    p.is_active ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"
+                  }`}>
+                    {p.is_active ? "Active" : "Hidden"}
+                  </span>
+                  {p.access === "free" ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">Free</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Pro</span>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <p className="text-muted-foreground">Questions</p>
+                  <p className="font-medium mt-0.5">{p.question_count}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Duration</p>
+                  <p className="font-medium mt-0.5">{p.duration_min} min</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" className="flex-1 h-8 gap-1 text-xs"
+                  onClick={() => { setEditing(p); setAdding(false); }}>
+                  <Pencil className="h-3 w-3" /> Edit
+                </Button>
+                <Button size="sm" variant="outline" className="flex-1 h-8 text-xs"
+                  disabled={pending} onClick={() => handleToggle(p)}>
+                  {p.is_active ? "Hide" : "Show"}
+                </Button>
+                <Button size="sm" variant="outline"
+                  className="h-8 w-8 p-0 text-red-600 hover:bg-red-50 hover:border-red-300"
+                  disabled={pending} onClick={() => handleDelete(p)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
@@ -248,9 +304,9 @@ function PaperSetForm({ initial, onClose }: { initial?: PaperSet; onClose: () =>
           Active (show on website)
         </label>
 
-        <div className="flex justify-end gap-3 pt-2 border-t">
-          <Button type="button" variant="outline" onClick={onClose} disabled={pending}>Cancel</Button>
-          <Button type="submit" disabled={pending} className="gap-2 min-w-[110px]">
+        <div className="flex flex-col-reverse gap-2 border-t pt-2 sm:flex-row sm:justify-end sm:gap-3">
+          <Button type="button" variant="outline" onClick={onClose} disabled={pending} className="w-full sm:w-auto">Cancel</Button>
+          <Button type="submit" disabled={pending} className="w-full gap-2 sm:w-auto sm:min-w-[110px]">
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {initial ? "Save changes" : "Create paper"}
           </Button>

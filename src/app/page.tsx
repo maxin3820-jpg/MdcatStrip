@@ -8,30 +8,23 @@ import { PaperSetsSection } from "@/components/past-papers/paper-sets-section";
 import { SubjectCards } from "@/components/home/subject-cards";
 import { PlanCards } from "@/components/pricing/plan-cards";
 import { createClient } from "@/lib/supabase/server";
-import type { Plan, Offer } from "@/app/pricing/page";
+import { fetchActivePlans, fetchActiveOffer } from "@/lib/pricing";
 import {
   ArrowRight, BookOpen, Target, Zap,
   CheckCircle2, Star, Users, BookMarked,
 } from "lucide-react";
 
-const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  // Fetch plans + auth in parallel for the pricing section
   const supabase = await createClient();
-  const now = new Date().toISOString();
-  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 
-  const [{ data: { user } }, plansRes, offersRes] = await Promise.all([
+  const [{ data: { user } }, activePlans, topOffer] = await Promise.all([
     supabase.auth.getUser(),
-    fetch(`${SUPABASE_URL}/rest/v1/pricing_plans?is_active=eq.true&order=price.asc&select=*`, { headers, next: { revalidate: 300 } }),
-    fetch(`${SUPABASE_URL}/rest/v1/pricing_offers?is_active=eq.true&starts_at=lte.${encodeURIComponent(now)}&ends_at=gte.${encodeURIComponent(now)}&select=*`, { headers, next: { revalidate: 60 } }),
+    fetchActivePlans(),
+    fetchActiveOffer(),
   ]);
 
-  const activePlans: Plan[]   = plansRes.ok  ? await plansRes.json()  : [];
-  const activeOffers: Offer[] = offersRes.ok ? await offersRes.json() : [];
-  const topOffer = activeOffers[0] ?? null;
   const isLoggedIn = !!user;
   return (
     <div className="flex min-h-screen flex-col">
@@ -49,7 +42,7 @@ export default async function HomePage() {
               Free MDCAT MCQ Practice
             </div>
             <h1 className="mb-4 text-[2rem] font-extrabold leading-tight tracking-tight text-foreground sm:mb-5 sm:text-4xl md:text-5xl lg:text-6xl">
-              Ace Your <span className="text-primary">MDCAT</span><br className="sm:hidden" /> with Confidence
+              Ace Your <span className="text-primary">MDCAT</span> with Confidence
             </h1>
             <p className="mx-auto mb-7 max-w-xl text-sm text-muted-foreground sm:mb-8 sm:text-lg">
               Practice subject-wise MCQs, solve past papers, and track your progress — built for Pakistani medical students.

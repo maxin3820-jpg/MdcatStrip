@@ -47,14 +47,14 @@ export function PaymentModal({ planName, amount, durationLabel, onClose }: Props
   return (
     /* Backdrop */
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[70] flex items-start sm:items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" />
 
       {/* Modal */}
       <div
-        className="relative z-10 w-full max-w-md rounded-2xl bg-white shadow-2xl"
+        className="relative z-10 w-full max-w-md rounded-2xl bg-white shadow-2xl my-4 sm:my-0"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
