@@ -6,12 +6,33 @@ import { HeroCTA } from "@/components/home/hero-cta";
 import { Footer } from "@/components/layout/footer";
 import { PaperSetsSection } from "@/components/past-papers/paper-sets-section";
 import { SubjectCards } from "@/components/home/subject-cards";
+import { PlanCards } from "@/components/pricing/plan-cards";
+import { createClient } from "@/lib/supabase/server";
+import type { Plan, Offer } from "@/app/pricing/page";
 import {
-  ArrowRight, BookOpen, Target, Zap, FileText,
-  CheckCircle2, Lock, Star, Users, Clock, BookMarked,
+  ArrowRight, BookOpen, Target, Zap,
+  CheckCircle2, Star, Users, BookMarked,
 } from "lucide-react";
 
+const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
 export default async function HomePage() {
+  // Fetch plans + auth in parallel for the pricing section
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+
+  const [{ data: { user } }, plansRes, offersRes] = await Promise.all([
+    supabase.auth.getUser(),
+    fetch(`${SUPABASE_URL}/rest/v1/pricing_plans?is_active=eq.true&order=price.asc&select=*`, { headers, next: { revalidate: 300 } }),
+    fetch(`${SUPABASE_URL}/rest/v1/pricing_offers?is_active=eq.true&starts_at=lte.${encodeURIComponent(now)}&ends_at=gte.${encodeURIComponent(now)}&select=*`, { headers, next: { revalidate: 60 } }),
+  ]);
+
+  const activePlans: Plan[]   = plansRes.ok  ? await plansRes.json()  : [];
+  const activeOffers: Offer[] = offersRes.ok ? await offersRes.json() : [];
+  const topOffer = activeOffers[0] ?? null;
+  const isLoggedIn = !!user;
   return (
     <div className="flex min-h-screen flex-col">
       <NavbarClient />
@@ -124,70 +145,48 @@ export default async function HomePage() {
               <h2 className="text-xl font-extrabold tracking-tight sm:text-3xl">Simple, honest pricing</h2>
               <p className="mt-1.5 text-sm text-muted-foreground sm:mt-3 sm:text-base">Start free. Upgrade when you need more.</p>
             </div>
-            {/* Mobile: horizontal scroll chips instead of full stacked cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {/* Free */}
-              <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
-                <div className="flex items-center justify-between sm:block">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Free</p>
-                    <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 0</p>
-                  </div>
-                  <Link href="/signup" className="sm:hidden">
-                    <button className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700">Start free</button>
-                  </Link>
+            {activePlans.length > 0 ? (
+              <PlanCards plans={activePlans} offer={topOffer} isLoggedIn={isLoggedIn} />
+            ) : (
+              /* Fallback static cards if DB has no plans yet */
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {/* Free */}
+                <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Free</p>
+                  <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 0</p>
+                  <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                    {["5 MCQs per subject","2 past papers","Instant feedback","Score summary"].map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
+                    ))}
+                  </ul>
+                  <Link href="/signup" className="mt-5 block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get started free</Button></Link>
                 </div>
-                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
-                  {["5 MCQs per subject","2 past papers","Instant feedback","Score summary"].map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
-                  ))}
-                </ul>
-                <Link href="/signup" className="mt-5 hidden sm:block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get started free</Button></Link>
-              </div>
-
-              {/* Pro */}
-              <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-white p-4 shadow-lg sm:p-7">
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-0.5 text-[10px] font-bold text-white sm:text-xs">MOST POPULAR</div>
-                <div className="flex items-center justify-between sm:block">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">Pro</p>
-                    <div className="flex items-baseline gap-1.5">
-                      <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 999</p>
-                      <span className="text-xs text-muted-foreground">/mo</span>
-                    </div>
-                  </div>
-                  <Link href="/signup" className="sm:hidden">
-                    <button className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-white">Start Pro</button>
-                  </Link>
+                {/* Pro */}
+                <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-white p-4 shadow-lg sm:p-7">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-0.5 text-[10px] font-bold text-white sm:text-xs">MOST POPULAR</div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary sm:text-sm">Pro</p>
+                  <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 999 <span className="text-xs text-muted-foreground font-normal">/mo</span></p>
+                  <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                    {["Unlimited MCQs","All past papers","Exam simulation","Performance analytics","Weak topic ID","Priority support"].map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />{f}</li>
+                    ))}
+                  </ul>
+                  <Link href="/pricing" className="mt-5 block"><Button className="w-full gap-2 text-xs sm:text-sm">Start Pro <ArrowRight className="h-4 w-4" /></Button></Link>
                 </div>
-                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
-                  {["Unlimited MCQs","All past papers","Exam simulation","Performance analytics","Weak topic ID","Priority support"].map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />{f}</li>
-                  ))}
-                </ul>
-                <Link href="/signup" className="mt-5 hidden sm:block"><Button className="w-full gap-2 text-xs sm:text-sm">Start Pro <ArrowRight className="h-4 w-4" /></Button></Link>
-              </div>
-
-              {/* Annual */}
-              <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
-                <div className="flex items-center justify-between sm:block">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Annual</p>
-                    <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 7,999</p>
-                    <p className="text-xs font-medium text-green-600">Save Rs 3,989</p>
-                  </div>
-                  <Link href="/signup" className="sm:hidden">
-                    <button className="rounded-lg border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-700">Get Annual</button>
-                  </Link>
+                {/* Annual */}
+                <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Annual</p>
+                  <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 7,999</p>
+                  <p className="text-xs font-medium text-green-600">Save Rs 3,989</p>
+                  <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
+                    {["Everything in Pro","12 months access","PDF notes","Chapter-wise tests","Mock exams","1-on-1 doubt sessions"].map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
+                    ))}
+                  </ul>
+                  <Link href="/pricing" className="mt-5 block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get Annual</Button></Link>
                 </div>
-                <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
-                  {["Everything in Pro","12 months access","PDF notes","Chapter-wise tests","Mock exams","1-on-1 doubt sessions"].map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>
-                  ))}
-                </ul>
-                <Link href="/signup" className="mt-5 hidden sm:block"><Button variant="outline" className="w-full text-xs sm:text-sm">Get Annual</Button></Link>
               </div>
-            </div>
+            )}
             <p className="mt-5 text-center text-xs text-muted-foreground sm:mt-8 sm:text-sm">All prices in Pakistani Rupees. No hidden charges.</p>
           </div>
         </section>

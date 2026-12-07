@@ -79,7 +79,7 @@ export default async function SubjectChaptersPage({ params }: Props) {
   // Auth + premium check
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=/chapter-wise/${subject}`);
 
   // Check premium status
   const { data: profile } = await supabase

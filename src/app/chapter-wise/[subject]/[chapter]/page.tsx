@@ -31,7 +31,7 @@ export default async function ChapterQuizPage({ params }: Props) {
   // Auth check
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=/chapter-wise/${subject}/${chapterEncoded}`);
 
   // Fetch MCQs for this chapter from both practice and past_papers tables
   const [{ data: practiceRows }, { data: pastRows }] = await Promise.all([

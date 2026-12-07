@@ -36,7 +36,7 @@ function friendlyError(msg: string): string {
   return msg;
 }
 
-export function AuthForm() {
+export function AuthForm({ next = "/dashboard" }: { next?: string }) {
   const router   = useRouter();
   const supabase = createClient();
 
@@ -59,7 +59,7 @@ export function AuthForm() {
     }
 
     // Hard redirect instead of router.push to ensure cookies propagate
-    window.location.href = "/dashboard";
+    window.location.href = next;
   }
 
   return (

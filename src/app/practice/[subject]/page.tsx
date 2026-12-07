@@ -23,7 +23,7 @@ export default async function PracticePage({ params }: PracticePageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
+  if (!user) redirect(`/login?next=/practice/${subject}`);
 
   const slug = subject as Subject;
   const subjectMeta = subjects.find((s) => s.slug === slug);
