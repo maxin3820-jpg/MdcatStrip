@@ -75,11 +75,11 @@ export function MCQQuiz({
       return;
     }
 
-    // Last question — save and finish
+    // Last question — compute final score from answersRef (score state may lag by 1)
     setSaving(true);
 
-    const finalScore = score + (answerState === "correct" ? 0 : 0); // already updated
-    // Build payloads
+    const finalScore = answersRef.current.filter((a) => a.correct).length;
+
     const answerPayloads: AnswerPayload[] = answersRef.current.map((a) => ({
       mcqId:        a.mcqId,
       questionText: a.questionText,
@@ -93,7 +93,7 @@ export function MCQQuiz({
       subject:      subjectName,
       subjectName,
       chapter:      chapter ?? null,
-      score,
+      score:        finalScore,
       total:        questions.length,
       source,
       answers:      answerPayloads,
@@ -103,9 +103,9 @@ export function MCQQuiz({
     saveSession({
       subject,
       subjectName,
-      score,
-      total: questions.length,
-      answers: answersRef.current.map((a) => ({ questionId: a.questionId, correct: a.correct })),
+      score:    finalScore,
+      total:    questions.length,
+      answers:  answersRef.current.map((a) => ({ questionId: a.questionId, correct: a.correct })),
     });
 
     setSaving(false);
@@ -123,7 +123,8 @@ export function MCQQuiz({
 
   /* ── Results screen ───────────────────────────────────────── */
   if (finished) {
-    const percentage = Math.round((score / questions.length) * 100);
+    const finalScore = answersRef.current.filter((a) => a.correct).length;
+    const percentage = Math.round((finalScore / questions.length) * 100);
     const color =
       percentage >= 80 ? "bg-green-500" : percentage >= 50 ? "bg-yellow-500" : "bg-red-500";
     const message =
@@ -141,18 +142,18 @@ export function MCQQuiz({
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">Quiz complete!</h2>
           <p className="text-sm text-muted-foreground">
-            {score} / {questions.length} correct on{" "}
+            {finalScore} / {questions.length} correct on{" "}
             <span className="font-medium">{chapter ? `${subjectName} — ${chapter}` : subjectName}</span>
           </p>
         </div>
         <p className="max-w-xs text-sm text-muted-foreground">{message}</p>
         <div className="flex gap-3">
           <div className="rounded-xl bg-green-50 px-4 py-3 text-center">
-            <p className="text-xl font-bold text-green-600">{score}</p>
+            <p className="text-xl font-bold text-green-600">{finalScore}</p>
             <p className="text-xs text-green-700">Correct</p>
           </div>
           <div className="rounded-xl bg-red-50 px-4 py-3 text-center">
-            <p className="text-xl font-bold text-red-500">{questions.length - score}</p>
+            <p className="text-xl font-bold text-red-500">{questions.length - finalScore}</p>
             <p className="text-xs text-red-600">Wrong</p>
           </div>
           <div className="rounded-xl bg-slate-50 px-4 py-3 text-center">

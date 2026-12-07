@@ -59,10 +59,12 @@ export default async function SindhMDCAT2025Page() {
   // Transform past paper MCQs to match the MCQ interface
   const transformedMCQs: MCQ[] = mcqs.map((mcq, index) => ({
     id: index + 1,
+    mcqId: mcq.mcq_id,
     question: mcq.question,
     options: [mcq.option_a, mcq.option_b, mcq.option_c, mcq.option_d],
     correctIndex: ['A', 'B', 'C', 'D'].indexOf(mcq.correct_answer),
-    explanation: mcq.explanation || 'No explanation available.'
+    explanation: mcq.explanation || 'No explanation available.',
+    chapter: mcq.chapter ?? null,
   }));
 
   return (
@@ -103,7 +105,8 @@ export default async function SindhMDCAT2025Page() {
             <MCQQuiz 
               questions={transformedMCQs} 
               subject="past-paper-sindh-2025" 
-              subjectName="MDCAT Sindh 2025" 
+              subjectName="MDCAT Sindh 2025"
+              source="past-paper"
             />
           </div>
         </div>

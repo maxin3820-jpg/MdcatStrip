@@ -5,7 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   BookOpen, CheckCircle2, XCircle, Target,
-  TrendingUp, Clock, ArrowRight, BarChart2,
+  Clock, ArrowRight, BarChart2,
   Trophy, AlertTriangle, ChevronDown, ChevronUp,
 } from "lucide-react";
 
@@ -243,9 +243,15 @@ function EmptyState() {
 export function AnalyticsDashboard({ attempts, answers }: Props) {
   if (attempts.length === 0) return <EmptyState />;
 
-  // ── Aggregate totals from answers (most accurate) ─────────────────────────
-  const totalAttempted = answers.length;
-  const totalCorrect   = answers.filter((a) => a.correct).length;
+  // ── Aggregate totals ──────────────────────────────────────────────────────
+  // Primary: count from individual answers (most accurate per-question tracking)
+  // Fallback: sum score/total from attempts (when answers table is empty/not yet created)
+  const totalAttempted = answers.length > 0
+    ? answers.length
+    : attempts.reduce((s, a) => s + a.total, 0);
+  const totalCorrect = answers.length > 0
+    ? answers.filter((a) => a.correct).length
+    : attempts.reduce((s, a) => s + a.score, 0);
   const totalIncorrect = totalAttempted - totalCorrect;
   const overallAcc     = acc(totalCorrect, totalAttempted);
 
@@ -341,7 +347,10 @@ export function AnalyticsDashboard({ attempts, answers }: Props) {
   // ── Streak ────────────────────────────────────────────────────────────────
   let streak = 0;
   const activeDays = new Set(attempts.map((a) => a.completed_at.slice(0, 10)));
-  for (let i = 0; ; i++) {
+  const todayStr = today.toISOString().slice(0, 10);
+  // Start from today; if today has no activity, check if yesterday does (don't break streak overnight)
+  const startOffset = activeDays.has(todayStr) ? 0 : 1;
+  for (let i = startOffset; i < 365; i++) {
     const d = new Date(today);
     d.setDate(d.getDate() - i);
     if (activeDays.has(d.toISOString().slice(0, 10))) streak++;
