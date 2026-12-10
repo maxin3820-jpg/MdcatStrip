@@ -15,6 +15,39 @@ export async function submitPaymentRequest(data: {
 
   if (!user) return { error: "You must be logged in." };
 
+  // ✅ RATE LIMITING: Check if user has pending request in last 24 hours
+  const { data: existingPending } = await supabase
+    .from("payment_requests")
+    .select("id, created_at")
+    .eq("user_id", user.id)
+    .eq("status", "pending")
+    .gte("created_at", new Date(Date.now() - 86400000).toISOString())
+    .maybeSingle();
+
+  if (existingPending) {
+    return { 
+      error: "You already have a pending payment request. Please wait for admin approval or contact support." 
+    };
+  }
+
+  // ✅ SPAM PREVENTION: Check total requests in last 24 hours
+  const { count } = await supabase
+    .from("payment_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .gte("created_at", new Date(Date.now() - 86400000).toISOString());
+
+  if (count && count >= 3) {
+    return { 
+      error: "Too many payment requests. Please contact support at mdcatstrip@gmail.com." 
+    };
+  }
+
+  // ✅ INPUT VALIDATION: Transaction ID
+  if (!data.transactionId || data.transactionId.trim().length < 5) {
+    return { error: "Please enter a valid transaction ID (minimum 5 characters)." };
+  }
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("full_name")

@@ -1,6 +1,10 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+// ✅ Validation schemas
+const uuidSchema = z.string().uuid("Invalid ID format");
 
 function sb() {
   return createClient(
@@ -10,7 +14,15 @@ function sb() {
 }
 
 export async function approvePayment(requestId: string, userId: string) {
+  try {
+    uuidSchema.parse(requestId);
+    uuidSchema.parse(userId);
+  } catch (err) {
+    throw new Error("Invalid payment request or user ID");
+  }
+
   const client = sb();
+  
   // Mark request approved
   const { error: e1 } = await client
     .from("payment_requests")
@@ -27,6 +39,12 @@ export async function approvePayment(requestId: string, userId: string) {
 }
 
 export async function rejectPayment(requestId: string) {
+  try {
+    uuidSchema.parse(requestId);
+  } catch (err) {
+    throw new Error("Invalid payment request ID");
+  }
+
   const { error } = await sb()
     .from("payment_requests")
     .update({ status: "rejected" })

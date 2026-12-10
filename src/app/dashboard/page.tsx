@@ -6,6 +6,8 @@ import { SubjectCard } from "@/components/practice/subject-card";
 import { subjects } from "@/lib/mcq-data";
 import { GraduationCap, MapPin } from "lucide-react";
 
+export const revalidate = 300; // Cache for 5 minutes - user metadata rarely changes
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -16,7 +18,6 @@ export default async function DashboardPage() {
   const fullName   = meta?.full_name   ?? user.email?.split("@")[0] ?? "Student";
   const firstName  = fullName.split(" ")[0];
   const university = meta?.university  ?? null;
-  const whatsapp   = meta?.whatsapp    ?? null;
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -1,7 +1,7 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { SubscriptionsManager } from "@/components/admin/subscriptions-manager";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120; // Cache subscriptions for 2 minutes
 
 function adminClient() {
   return createSupabaseClient(

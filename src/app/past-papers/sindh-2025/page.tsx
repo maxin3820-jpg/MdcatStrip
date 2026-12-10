@@ -6,16 +6,19 @@ import { Button } from "@/components/ui/button";
 import { MCQQuiz } from "@/components/practice/mcq-quiz";
 import type { MCQ } from "@/lib/mcq-data";
 
+export const revalidate = 3600; // Cache for 1 hour - MCQs don't change often
+
 export default async function SindhMDCAT2025Page() {
   const supabase = await createClient();
   
-  // Fetch MCQs for Sindh MDCAT 2025
-  const { data: mcqs, error } = await supabase
+  // Only select columns we actually use
+  const { data: mcqs } = await supabase
     .from('past_papers')
-    .select('*')
+    .select('mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation, chapter')
     .eq('year', 2025)
     .eq('province', 'Sindh')
-    .order('mcq_id');
+    .order('mcq_id')
+    .limit(500);
 
   if (!mcqs || mcqs.length === 0) {
     return (

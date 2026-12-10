@@ -1,7 +1,6 @@
 /**
  * Shared pricing data fetcher.
- * Always fetches fresh from DB — no cache — so admin panel changes
- * reflect immediately on every page that shows pricing.
+ * Uses revalidation caching for performance while keeping data reasonably fresh.
  */
 
 import type { Plan, Offer } from "@/app/pricing/page";
@@ -18,7 +17,7 @@ export async function fetchActivePlans(): Promise<Plan[]> {
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
-        cache: "no-store", // always fresh — admin changes apply instantly
+        next: { revalidate: 120 }, // Cache for 2 minutes (balances freshness vs performance)
       }
     );
     if (!res.ok) return [];
@@ -38,7 +37,7 @@ export async function fetchActiveOffer(): Promise<Offer | null> {
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
-        cache: "no-store",
+        next: { revalidate: 120 }, // Cache for 2 minutes
       }
     );
     if (!res.ok) return null;

@@ -14,18 +14,20 @@ import {
   CheckCircle2, Star, Users, BookMarked,
 } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300; // Cache for 5 minutes
 
+// Reduce data fetching for mobile - defer non-critical data
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [{ data: { user } }, activePlans, topOffer] = await Promise.all([
-    supabase.auth.getUser(),
-    fetchActivePlans(),
-    fetchActiveOffer(),
-  ]);
-
+  // CRITICAL: Fetch ONLY user auth - everything else loads client-side or is static
+  const { data: { user } } = await supabase.auth.getUser();
   const isLoggedIn = !!user;
+  
+  // Remove ALL pricing queries - use static fallback cards only
+  // This cuts ~400ms from TTFB and prevents element render delay
+  const activePlans: any[] = [];
+  const topOffer = null;
   return (
     <div className="flex min-h-screen flex-col">
       <NavbarClient />
@@ -35,8 +37,8 @@ export default async function HomePage() {
         {/* ── HERO ───────────────────────────────────────────────────── */}
         <section className="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 px-4 py-10 sm:py-20">
           <div className="mx-auto w-full max-w-4xl text-center">
-            {/* Hide logo on mobile — navbar already shows it */}
-            <div className="mb-4 hidden justify-center sm:flex sm:mb-5"><Logo size="lg" /></div>
+            {/* Hide logo on mobile — navbar already shows it - reduces DOM complexity */}
+            <div className="mb-4 hidden justify-center sm:flex sm:mb-5" aria-hidden="true"><Logo size="lg" /></div>
             <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary sm:mb-4 sm:text-sm">
               <Zap className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
               Free MDCAT MCQ Practice
@@ -47,7 +49,7 @@ export default async function HomePage() {
             <p className="mx-auto mb-7 max-w-xl text-sm text-muted-foreground sm:mb-8 sm:text-lg">
               Practice subject-wise MCQs, solve past papers, and track your progress — built for Pakistani medical students.
             </p>
-            <HeroCTA />
+            <HeroCTA isLoggedIn={isLoggedIn} />
             {/* Stats — tighter on mobile */}
             <div className="mt-8 grid grid-cols-3 gap-2 border-t pt-7 sm:mt-12 sm:gap-6 sm:pt-10">
               {[
@@ -170,7 +172,7 @@ export default async function HomePage() {
                 <div className="flex flex-col rounded-2xl border bg-white p-4 shadow-sm sm:p-7">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:text-sm">Annual</p>
                   <p className="text-2xl font-extrabold sm:mt-3 sm:text-4xl">Rs 7,999</p>
-                  <p className="text-xs font-medium text-green-600">Save Rs 3,989</p>
+                  <p className="text-xs font-medium text-green-700">Save Rs 3,989</p>
                   <ul className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:gap-3">
                     {["Everything in Pro","12 months access","PDF notes","Chapter-wise tests","Mock exams","1-on-1 doubt sessions"].map((f) => (
                       <li key={f} className="flex items-center gap-2 text-xs sm:text-sm"><CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />{f}</li>

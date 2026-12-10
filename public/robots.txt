@@ -1,0 +1,23 @@
+# MdcatStrip Robots.txt
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Disallow admin and auth pages
+Disallow: /admin/
+Disallow: /login
+Disallow: /signup
+Disallow: /auth/
+
+# Allow public pages
+Allow: /practice
+Allow: /past-papers
+Allow: /pricing
+Allow: /about
+
+# Sitemap location
+Sitemap: https://mdcatstrip.netlify.app/sitemap.xml
+
+# Crawl delay (optional, polite to servers)
+Crawl-delay: 1

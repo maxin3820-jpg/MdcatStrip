@@ -1,0 +1,350 @@
+{
+  "bundleSize": {
+    "staticAssets": {
+      "count": 7,
+      "totalSize": "1922KB",
+      "largeFiles": [
+        {
+          "path": "public/logo.png",
+          "size": "1880KB"
+        }
+      ]
+    }
+  },
+  "componentComplexity": [
+    {
+      "file": "src/components/auth/signup-form.tsx",
+      "lines": 381,
+      "complexity": 16,
+      "hooks": {
+        "useState": 12,
+        "useEffect": 2,
+        "useMemo": 0,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/layout/navbar-client.tsx",
+      "lines": 339,
+      "complexity": 12,
+      "hooks": {
+        "useState": 4,
+        "useEffect": 4,
+        "useMemo": 0,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/admin/pricing-admin.tsx",
+      "lines": 572,
+      "complexity": 10,
+      "hooks": {
+        "useState": 10,
+        "useEffect": 0,
+        "useMemo": 0,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/admin/students-table.tsx",
+      "lines": 375,
+      "complexity": 8,
+      "hooks": {
+        "useState": 6,
+        "useEffect": 0,
+        "useMemo": 2,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/admin/questions-manager.tsx",
+      "lines": 344,
+      "complexity": 7,
+      "hooks": {
+        "useState": 5,
+        "useEffect": 0,
+        "useMemo": 2,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/admin/paper-sets-admin.tsx",
+      "lines": 318,
+      "complexity": 4,
+      "hooks": {
+        "useState": 4,
+        "useEffect": 0,
+        "useMemo": 0,
+        "useCallback": 0
+      },
+      "isClient": true
+    },
+    {
+      "file": "src/components/analytics/analytics-dashboard.tsx",
+      "lines": 528,
+      "complexity": 2,
+      "hooks": {
+        "useState": 2,
+        "useEffect": 0,
+        "useMemo": 0,
+        "useCallback": 0
+      },
+      "isClient": true
+    }
+  ],
+  "renderingIssues": [
+    {
+      "file": "src/components/admin/chapters-admin.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/admin/paper-sets-admin.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/admin/paper-sets-admin.tsx",
+      "issue": "7 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/admin/pricing-admin.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/admin/pricing-admin.tsx",
+      "issue": "10 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/admin/questions-manager.tsx",
+      "issue": "6 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/admin/students-table.tsx",
+      "issue": "6 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/admin/subscriptions-manager.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/auth/auth-form.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/auth/signup-form.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/auth/signup-form.tsx",
+      "issue": "8 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/layout/navbar-client.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/components/layout/navbar-client.tsx",
+      "issue": "14 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/layout/navbar.tsx",
+      "issue": "6 inline functions in JSX",
+      "severity": "LOW",
+      "impact": "May cause child component re-renders"
+    },
+    {
+      "file": "src/components/pricing/payment-modal.tsx",
+      "issue": "Missing React.memo optimization",
+      "severity": "MEDIUM",
+      "impact": "May cause unnecessary re-renders"
+    },
+    {
+      "file": "src/app/admin/analytics/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/chapters/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/past-papers/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/payments/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/pricing/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/questions/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/questions/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    },
+    {
+      "file": "src/app/admin/students/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/admin/students/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    },
+    {
+      "file": "src/app/admin/subscriptions/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/analytics/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/analytics/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    },
+    {
+      "file": "src/app/chapter-wise/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/chapter-wise/[subject]/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/chapter-wise/[subject]/[chapter]/page.tsx",
+      "issue": "Using force-dynamic (disables caching)",
+      "severity": "HIGH",
+      "impact": "Every request hits database/server",
+      "fix": "Use revalidate instead"
+    },
+    {
+      "file": "src/app/past-papers/sindh-2025/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    },
+    {
+      "file": "src/app/past-papers/[slug]/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    },
+    {
+      "file": "src/app/practice/[subject]/page.tsx",
+      "issue": "Large data fetch without pagination",
+      "severity": "MEDIUM",
+      "impact": "Slow page load, large payload"
+    }
+  ],
+  "unusedDependencies": [],
+  "recommendations": [
+    {
+      "priority": "HIGH",
+      "category": "Database",
+      "title": "Add database indexes",
+      "description": "Run scripts/performance-indexes.sql to speed up queries by 10-50x",
+      "impact": "High - affects all data-heavy pages"
+    },
+    {
+      "priority": "HIGH",
+      "category": "Caching",
+      "title": "Replace force-dynamic with revalidate",
+      "description": "Found 13 pages disabling cache - use time-based revalidation instead",
+      "impact": "High - every request hits server unnecessarily"
+    },
+    {
+      "priority": "MEDIUM",
+      "category": "Bundle Size",
+      "title": "Optimize large static assets",
+      "description": "Compress images, consider WebP format, use next/image",
+      "impact": "Medium - affects initial page load"
+    },
+    {
+      "priority": "MEDIUM",
+      "category": "Components",
+      "title": "Refactor complex components",
+      "description": "Split large components, add React.memo, use useMemo/useCallback",
+      "impact": "Medium - affects re-render performance"
+    }
+  ]
+}

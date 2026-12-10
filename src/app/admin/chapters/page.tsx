@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ChaptersAdmin } from "@/components/admin/chapters-admin";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // Cache admin chapters for 1 minute
 
 type ChapterRow = {
   id: string;

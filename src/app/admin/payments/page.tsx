@@ -3,7 +3,7 @@ import { PaymentsManager } from "@/components/admin/payments-manager";
 import type { PaymentRequest } from "@/components/admin/payments-manager";
 import { Clock, CheckCircle2, XCircle, CreditCard } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30; // Cache payment requests for 30 seconds (more dynamic)
 
 function adminSb() {
   return createClient(

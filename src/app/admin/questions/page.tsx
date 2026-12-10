@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { QuestionsManager } from "@/components/admin/questions-manager";
 import type { MCQRow } from "@/components/admin/questions-manager";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // Cache admin questions for 1 minute
 
 function adminClient() {
   return createClient(
@@ -16,9 +16,10 @@ const SELECT = "mcq_id, question, option_a, option_b, option_c, option_d, correc
 export default async function AdminQuestionsPage() {
   const sb = adminClient();
 
+  // Limit to 1000 most recent questions for performance (admin can filter/search for more)
   const [{ data: practice }, { data: pastPapers }] = await Promise.all([
-    sb.from("mcqs").select(SELECT).order("subject").order("chapter"),
-    sb.from("past_papers").select(SELECT).order("subject").order("chapter"),
+    sb.from("mcqs").select(SELECT).order("mcq_id", { ascending: false }).limit(1000),
+    sb.from("past_papers").select(SELECT).order("mcq_id", { ascending: false }).limit(1000),
   ]);
 
   const practiceRows   = (practice   ?? []) as MCQRow[];

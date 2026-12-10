@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120; // Cache admin analytics for 2 minutes
 
 export default async function AdminAnalyticsPage() {
   const supabase = await createClient();

@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "avgDuration": 1103.34,
+    "results": [
+      {
+        "name": "Count: mcqs table",
+        "duration": 609.84,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:43.321Z"
+      },
+      {
+        "name": "Count: past_papers table",
+        "duration": 214.23,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:43.537Z"
+      },
+      {
+        "name": "Count: profiles table",
+        "duration": 214.1,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:43.751Z"
+      },
+      {
+        "name": "Query: Filter mcqs by subject (Chemistry)",
+        "duration": 1276.36,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:45.027Z"
+      },
+      {
+        "name": "Query: Filter past_papers by subject (Biology)",
+        "duration": 2000.19,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:47.027Z"
+      },
+      {
+        "name": "Query: Filter by subject AND chapter",
+        "duration": 5696.28,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:52.724Z"
+      },
+      {
+        "name": "Query: Admin dashboard stats (6 parallel)",
+        "duration": 311.2,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:53.035Z"
+      },
+      {
+        "name": "Query: Payment requests last 24h",
+        "duration": 250.28,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:53.285Z"
+      },
+      {
+        "name": "Query: Chapters registry with sorting",
+        "duration": 213.6,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:53.499Z"
+      },
+      {
+        "name": "Query: Large result set (1000 rows)",
+        "duration": 247.33,
+        "error": null,
+        "timestamp": "2026-12-09T13:32:53.746Z"
+      }
+    ]
+  },
+  "bottlenecks": [
+    {
+      "name": "Query: Filter by subject AND chapter",
+      "duration": 5696.28,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:52.724Z"
+    },
+    {
+      "name": "Query: Filter past_papers by subject (Biology)",
+      "duration": 2000.19,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:47.027Z"
+    },
+    {
+      "name": "Query: Filter mcqs by subject (Chemistry)",
+      "duration": 1276.36,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:45.027Z"
+    },
+    {
+      "name": "Count: mcqs table",
+      "duration": 609.84,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:43.321Z"
+    },
+    {
+      "name": "Query: Admin dashboard stats (6 parallel)",
+      "duration": 311.2,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:53.035Z"
+    },
+    {
+      "name": "Query: Payment requests last 24h",
+      "duration": 250.28,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:53.285Z"
+    },
+    {
+      "name": "Query: Large result set (1000 rows)",
+      "duration": 247.33,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:53.746Z"
+    },
+    {
+      "name": "Count: past_papers table",
+      "duration": 214.23,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:43.537Z"
+    },
+    {
+      "name": "Count: profiles table",
+      "duration": 214.1,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:43.751Z"
+    },
+    {
+      "name": "Query: Chapters registry with sorting",
+      "duration": 213.6,
+      "error": null,
+      "timestamp": "2026-12-09T13:32:53.499Z"
+    }
+  ],
+  "recommendations": [
+    {
+      "severity": "CRITICAL",
+      "query": "Count: mcqs table",
+      "duration": "609.84ms",
+      "issue": "Query takes over 500ms",
+      "fix": "Add database index or optimize query"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Count: past_papers table",
+      "duration": "214.23ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Count: profiles table",
+      "duration": "214.1ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    },
+    {
+      "severity": "CRITICAL",
+      "query": "Query: Filter mcqs by subject (Chemistry)",
+      "duration": "1276.36ms",
+      "issue": "Query takes over 500ms",
+      "fix": "Add database index or optimize query"
+    },
+    {
+      "severity": "CRITICAL",
+      "query": "Query: Filter past_papers by subject (Biology)",
+      "duration": "2000.19ms",
+      "issue": "Query takes over 500ms",
+      "fix": "Add database index or optimize query"
+    },
+    {
+      "severity": "CRITICAL",
+      "query": "Query: Filter by subject AND chapter",
+      "duration": "5696.28ms",
+      "issue": "Query takes over 500ms",
+      "fix": "Add database index or optimize query"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Query: Admin dashboard stats (6 parallel)",
+      "duration": "311.2ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Query: Payment requests last 24h",
+      "duration": "250.28ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Query: Chapters registry with sorting",
+      "duration": "213.6ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    },
+    {
+      "severity": "HIGH",
+      "query": "Query: Large result set (1000 rows)",
+      "duration": "247.33ms",
+      "issue": "Query takes over 200ms",
+      "fix": "Consider adding index or caching"
+    }
+  ]
+}

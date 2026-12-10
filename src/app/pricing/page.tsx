@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PlanCards } from "@/components/pricing/plan-cards";
 import { fetchActivePlans, fetchActiveOffer } from "@/lib/pricing";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120; // Cache for 2 minutes
 
 export type Plan = {
   id: string;

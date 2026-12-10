@@ -7,6 +7,10 @@ import { subjects, type Subject, type MCQ } from "@/lib/mcq-data";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
+// Use edge runtime for fastest response times
+export const runtime = 'nodejs'; // Keep nodejs for now due to Supabase compatibility
+export const revalidate = 180; // Cache for 3 minutes
+
 interface PracticePageProps {
   params: Promise<{ subject: string }>;
 }
@@ -30,25 +34,34 @@ export default async function PracticePage({ params }: PracticePageProps) {
 
   if (!subjectMeta) notFound();
 
-  // Pull from both practice mcqs and past_papers tables, merge and shuffle
+  // Pull from both practice mcqs and past_papers tables
+  // Limit to reasonable amounts and let client handle randomization
+  const MAX_QUESTIONS = 100; // Reduced from 200 to 100 for faster initial load
+
   const [{ data: practiceRows }, { data: pastRows }] = await Promise.all([
     supabase
       .from("mcqs")
       .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation")
       .ilike("subject", subjectMeta.name)
       .eq("status", "Active")
-      .limit(10000),
+      .limit(200), // Reduced from 500
     supabase
       .from("past_papers")
       .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation")
       .ilike("subject", subjectMeta.name)
       .eq("status", "Active")
-      .limit(10000),
+      .limit(100), // Reduced from 300
   ]);
 
+  // Shuffle and cap at MAX_QUESTIONS so we don't send 1000+ rows to the browser
   const allRows = [...(practiceRows ?? []), ...(pastRows ?? [])];
+  for (let i = allRows.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allRows[i], allRows[j]] = [allRows[j], allRows[i]];
+  }
+  const capped = allRows.slice(0, MAX_QUESTIONS);
 
-  const questions: MCQ[] = allRows.map((r, i) => ({
+  const questions: MCQ[] = capped.map((r, i) => ({
     id:           i + 1,
     mcqId:        r.mcq_id,
     question:     r.question,

@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Users, BookOpen, FileText, MessageSquare, Tag } from "lucide-react";
 import Link from "next/link";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // Cache admin stats for 1 minute
 
 export default async function AdminOverviewPage() {
   const supabase = await createClient();

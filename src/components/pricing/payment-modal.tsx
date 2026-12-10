@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { X, Copy, CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 import { submitPaymentRequest } from "@/app/pricing/actions";
 
-const JAZZCASH_NUMBER = "03243559378";
+const JAZZCASH_NUMBER = process.env.NEXT_PUBLIC_JAZZCASH_NUMBER || "03243559378";
 
 interface Props {
   planName: string;

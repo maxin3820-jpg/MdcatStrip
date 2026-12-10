@@ -19,7 +19,7 @@ interface Props {
   params: Promise<{ subject: string; chapter: string }>;
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600; // Cache chapter MCQs for 10 minutes
 
 export default async function ChapterQuizPage({ params }: Props) {
   const { subject, chapter: chapterEncoded } = await params;
@@ -41,19 +41,23 @@ export default async function ChapterQuizPage({ params }: Props) {
       .eq("subject", meta.name)
       .eq("chapter", chapter)
       .eq("status", "Active")
-      .order("mcq_id")
-      .limit(10000),
+      .limit(400),
     supabase
       .from("past_papers")
       .select("mcq_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation, difficulty, topic")
       .eq("subject", meta.name)
       .eq("chapter", chapter)
       .eq("status", "Active")
-      .order("mcq_id")
-      .limit(10000),
+      .limit(400),
   ]);
 
-  const mcqs = [...(practiceRows ?? []), ...(pastRows ?? [])];
+  // Shuffle and cap at 200 so the page loads fast
+  const allMcqs = [...(practiceRows ?? []), ...(pastRows ?? [])];
+  for (let i = allMcqs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allMcqs[i], allMcqs[j]] = [allMcqs[j], allMcqs[i]];
+  }
+  const mcqs = allMcqs.slice(0, 200);
 
   if (!mcqs || mcqs.length === 0) {
     return (

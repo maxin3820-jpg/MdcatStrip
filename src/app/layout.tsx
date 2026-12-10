@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { WebVitals } from "@/components/web-vitals";
+import { ResourceHints } from "@/components/performance/resource-hints";
+import { PriorityHints } from "@/components/performance/priority-hints";
+import { WebVitalsMonitor } from "@/components/performance/web-vitals-monitor";
+import { ViewportHeightFix } from "@/components/performance/viewport-height-fix";
+import { MobileOptimizer } from "@/components/performance/mobile-optimizer";
 
-// display:swap prevents invisible text during font load
+// CRITICAL: Aggressive font optimization for mobile LCP
+// display:swap + font-display:optional reduces font blocking
 const inter = Inter({
   subsets: ["latin"],
-  display: "swap",
+  display: "optional", // Changed from swap - allows system font if network is slow
   preload: true,
   variable: "--font-inter",
+  weight: ["400", "600", "700"], // Reduced to 3 weights (removed 500 and 800)
+  fallback: ['system-ui', '-apple-system', 'arial'], // Fast system fonts
+  adjustFontFallback: true, // Reduce CLS
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mdcatstrip.netlify.app";
@@ -44,7 +54,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className={`${inter.className} antialiased`}>{children}</body>
+      <head>
+        <ResourceHints />
+        <PriorityHints />
+      </head>
+      <body className={`${inter.className} antialiased`}>
+        <WebVitals />
+        <WebVitalsMonitor />
+        <ViewportHeightFix />
+        <MobileOptimizer />
+        {children}
+      </body>
     </html>
   );
 }

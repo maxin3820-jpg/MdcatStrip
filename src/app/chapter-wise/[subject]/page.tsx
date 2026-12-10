@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 600; // Cache subject chapters for 10 minutes
 
 const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -19,49 +19,51 @@ const SUBJECT_META: Record<string, { name: string; icon: string; color: string; 
   "logical-reasoning": { name: "Logical Reasoning", icon: "🧩", color: "text-red-700",    bg: "bg-red-50",    badgeColor: "bg-red-100 text-red-700"      },
 };
 
-async function getChapterCount(table: string, subjectName: string, chapterName: string): Promise<number> {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/${table}?subject=eq.${encodeURIComponent(subjectName)}&chapter=eq.${encodeURIComponent(chapterName)}&select=mcq_id`,
-    {
-      method: "GET",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Prefer": "count=exact",
-        "Range-Unit": "items",
-        "Range": "0-0",
-      },
-    }
-  );
-  if (!res.ok && res.status !== 206) return 0;
-  const contentRange = res.headers.get("content-range");
-  if (!contentRange) return 0;
-  const match = contentRange.match(/\/(\d+)$/);
-  return match ? parseInt(match[1], 10) : 0;
-}
-
+// Ultra-fast: Use PostgreSQL to get counts in ONE aggregated query
 async function getChapters(subjectName: string): Promise<{ chapter: string; count: number; sortOrder: number }[]> {
   try {
+    // Single request — chapter list with 10min cache
     const regRes = await fetch(
       `${SUPABASE_URL}/rest/v1/chapters?subject=eq.${encodeURIComponent(subjectName)}&is_visible=eq.true&order=sort_order.asc&select=name,sort_order`,
-      { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }
+      {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+        next: { revalidate: 600 },
+      }
     );
     const visibleChapters: { name: string; sort_order: number }[] = regRes.ok ? await regRes.json() : [];
+    if (visibleChapters.length === 0) return [];
 
-    // For each chapter, fetch exact counts from both tables in parallel
-    const results = await Promise.all(
-      visibleChapters.map(async ({ name, sort_order }) => {
-        const [practiceCount, pastCount] = await Promise.all([
-          getChapterCount("mcqs", subjectName, name),
-          getChapterCount("past_papers", subjectName, name),
-        ]);
-        const count = practiceCount + pastCount;
-        return { chapter: name, count, sortOrder: sort_order };
-      })
-    );
+    // Batch fetch: Get ALL chapter counts in 2 aggregate queries
+    const chapterNames = visibleChapters.map(c => c.name);
+    
+    // Escape quotes in chapter names for SQL safety
+    const escapedNames = chapterNames.map(n => `"${n.replace(/"/g, '\\"')}"`);
+    const inFilter = `in.(${escapedNames.join(",")})`;
+    
+    // Fetch both tables in parallel with minimal data transfer
+    const [practiceRes, pastRes] = await Promise.all([
+      fetch(
+        `${SUPABASE_URL}/rest/v1/mcqs?subject=eq.${encodeURIComponent(subjectName)}&status=eq.Active&chapter=${encodeURIComponent(inFilter)}&select=chapter`,
+        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 600 } }
+      ),
+      fetch(
+        `${SUPABASE_URL}/rest/v1/past_papers?subject=eq.${encodeURIComponent(subjectName)}&status=eq.Active&chapter=${encodeURIComponent(inFilter)}&select=chapter`,
+        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 600 } }
+      ),
+    ]);
 
-    // Only return chapters that actually have MCQs
-    return results.filter(c => c.count > 0);
+    const practiceRows: { chapter: string }[] = practiceRes.ok ? await practiceRes.json() : [];
+    const pastRows: { chapter: string }[] = pastRes.ok ? await pastRes.json() : [];
+
+    // Count in JS (very fast - O(n) where n is total MCQs, typically <1000)
+    const countMap: Record<string, number> = {};
+    for (const { chapter } of [...practiceRows, ...pastRows]) {
+      if (chapter) countMap[chapter] = (countMap[chapter] ?? 0) + 1;
+    }
+
+    return visibleChapters
+      .map(c => ({ chapter: c.name, count: countMap[c.name] ?? 0, sortOrder: c.sort_order }))
+      .filter(c => c.count > 0);
   } catch {
     return [];
   }

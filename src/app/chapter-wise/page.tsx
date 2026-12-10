@@ -3,16 +3,10 @@ import { Footer } from "@/components/layout/footer";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 300; // cache for 5 minutes
+export const revalidate = 180; // Cache chapter list for 3 minutes
 
 const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-type SubjectChapterCount = {
-  subject: string;
-  chapter: string;
-};
 
 const SUBJECT_META: Record<string, { icon: string; color: string; bg: string; border: string }> = {
   "Biology":          { icon: "🧬", color: "text-green-700",  bg: "bg-green-50",  border: "border-green-200 hover:border-green-400"  },
@@ -24,41 +18,22 @@ const SUBJECT_META: Record<string, { icon: string; color: string; bg: string; bo
 
 async function getSubjectChapters() {
   try {
-    // Fetch visible chapters from registry
+    // Only need the chapters registry — if it's visible, it has MCQs
+    // Single request instead of 3
     const regRes = await fetch(
       `${SUPABASE_URL}/rest/v1/chapters?is_visible=eq.true&order=subject.asc,sort_order.asc&select=subject,name`,
       {
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-        next: { revalidate: 60 },
+        next: { revalidate: 300 },
       }
     );
     if (!regRes.ok) return {};
     const visibleChapters: { subject: string; name: string }[] = await regRes.json();
 
-    // Fetch chapters with MCQs from both tables in parallel (limit=10000 to avoid 1000-row default cap)
-    const [practiceRes, pastRes] = await Promise.all([
-      fetch(
-        `${SUPABASE_URL}/rest/v1/mcqs?chapter=not.is.null&select=subject,chapter&limit=10000`,
-        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 60 } }
-      ),
-      fetch(
-        `${SUPABASE_URL}/rest/v1/past_papers?chapter=not.is.null&select=subject,chapter&limit=10000`,
-        { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }, next: { revalidate: 60 } }
-      ),
-    ]);
-
-    const practiceRows: { subject: string; chapter: string }[] = practiceRes.ok ? await practiceRes.json() : [];
-    const pastRows:     { subject: string; chapter: string }[] = pastRes.ok     ? await pastRes.json()     : [];
-    const mcqChapterSet = new Set(
-      [...practiceRows, ...pastRows].map(r => `${r.subject}|||${r.chapter}`)
-    );
-
-    // Count subjects that have at least one visible chapter with MCQs
+    // Count chapters per subject
     const map: Record<string, number> = {};
-    visibleChapters.forEach(({ subject, name }) => {
-      if (mcqChapterSet.has(`${subject}|||${name}`)) {
-        map[subject] = (map[subject] ?? 0) + 1;
-      }
+    visibleChapters.forEach(({ subject }) => {
+      map[subject] = (map[subject] ?? 0) + 1;
     });
     return map;
   } catch {

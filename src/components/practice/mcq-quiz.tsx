@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { MCQ } from "@/lib/mcq-data";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,8 @@ export function MCQQuiz({
   const [saving, setSaving] = useState(false);
   const answersRef = useRef<LocalAnswer[]>([]);
 
-  const question = questions[currentIndex];
+  // Memoize current question to prevent unnecessary re-renders
+  const question = useMemo(() => questions[currentIndex], [questions, currentIndex]);
   const isLast = currentIndex === questions.length - 1;
   const progressPct = Math.round(
     ((currentIndex + (answerState !== "unanswered" ? 1 : 0)) / questions.length) * 100

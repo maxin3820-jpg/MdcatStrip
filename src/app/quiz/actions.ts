@@ -42,8 +42,10 @@ export async function saveQuizAttempt(payload: SaveAttemptPayload): Promise<{ er
       .single();
 
     if (attemptErr) {
-      // Table may not exist yet — log but don't crash the quiz
-      console.error("saveQuizAttempt error:", attemptErr.message);
+      // Table may not exist yet — log in development only
+      if (process.env.NODE_ENV === 'development') {
+        console.error("saveQuizAttempt error:", attemptErr.message);
+      }
       return { error: attemptErr.message };
     }
     if (!attempt) return { error: "No attempt returned" };
@@ -64,13 +66,17 @@ export async function saveQuizAttempt(payload: SaveAttemptPayload): Promise<{ er
         const { error: ansErr } = await supabase
           .from("quiz_answers")
           .insert(rows.slice(i, i + BATCH));
-        if (ansErr) console.error("Answer batch error:", ansErr.message);
+        if (ansErr && process.env.NODE_ENV === 'development') {
+          console.error("Answer batch error:", ansErr.message);
+        }
       }
     }
 
     return {};
   } catch (e) {
-    console.error("saveQuizAttempt exception:", e);
+    if (process.env.NODE_ENV === 'development') {
+      console.error("saveQuizAttempt exception:", e);
+    }
     return { error: String(e) };
   }
 }

@@ -1,11 +1,10 @@
-﻿"use client";
-import { NavbarClient } from "@/components/layout/navbar-client";
+﻿import { NavbarClient } from "@/components/layout/navbar-client";
 import { Footer } from "@/components/layout/footer";
 import { BookMarked, Users, Target, Star, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const dynamic = "force-static";
+export const revalidate = 3600; // Cache for 1 hour (content rarely changes)
 
 export default function AboutPage() {
   return (

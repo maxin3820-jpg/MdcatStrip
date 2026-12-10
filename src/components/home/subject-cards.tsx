@@ -19,45 +19,28 @@ function formatCount(n: number): string {
   return `${floored.toLocaleString()}+`;
 }
 
-async function getExactCount(table: string, subject: string): Promise<number> {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/${table}?subject=eq.${encodeURIComponent(subject)}&select=mcq_id`,
-    {
-      method: "GET",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Prefer": "count=exact",
-        "Range-Unit": "items",
-        "Range": "0-0",
-      },
-      next: { revalidate: 300 },
-    }
-  );
-  if (!res.ok && res.status !== 206) return 0;
-  const contentRange = res.headers.get("content-range");
-  if (!contentRange) return 0;
-  const match = contentRange.match(/\/(\d+)$/);
-  return match ? parseInt(match[1], 10) : 0;
-}
-
 async function getMCQCounts(): Promise<Record<string, number>> {
   try {
-    const subjectNames = SUBJECTS.map(s => s.name);
+    // 2 requests total — fetch all subjects at once, count in JS
+    const headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    };
 
-    // Fire all count requests in parallel (2 tables × 5 subjects = 10 requests)
-    const results = await Promise.all(
-      subjectNames.map(async (subject) => {
-        const [practiceCount, pastCount] = await Promise.all([
-          getExactCount("mcqs", subject),
-          getExactCount("past_papers", subject),
-        ]);
-        return { subject, count: practiceCount + pastCount };
-      })
-    );
+    const [practiceRes, pastRes] = await Promise.all([
+      fetch(`${SUPABASE_URL}/rest/v1/mcqs?select=subject&limit=50000`,
+        { headers, next: { revalidate: 600 } }),
+      fetch(`${SUPABASE_URL}/rest/v1/past_papers?select=subject&limit=50000`,
+        { headers, next: { revalidate: 600 } }),
+    ]);
+
+    const practiceRows: { subject: string }[] = practiceRes.ok ? await practiceRes.json() : [];
+    const pastRows: { subject: string }[]     = pastRes.ok     ? await pastRes.json()     : [];
 
     const counts: Record<string, number> = {};
-    results.forEach(({ subject, count }) => { counts[subject] = count; });
+    for (const { subject } of [...practiceRows, ...pastRows]) {
+      if (subject) counts[subject] = (counts[subject] ?? 0) + 1;
+    }
     return counts;
   } catch {
     return {};

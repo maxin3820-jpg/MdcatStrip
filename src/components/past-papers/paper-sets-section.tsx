@@ -1,7 +1,7 @@
 "use client";
 
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
 import { PaperSetCard, type PaperSet } from "./paper-set-card";
 
 function SkeletonCard() {
@@ -23,10 +23,7 @@ export function PaperSetsSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    const supabase = getSupabaseBrowserClient(); // Use singleton
     supabase
       .from("paper_sets")
       .select("*")

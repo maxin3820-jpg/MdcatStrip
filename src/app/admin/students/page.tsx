@@ -3,15 +3,17 @@ import { StudentsTable } from "@/components/admin/students-table";
 import type { StudentRow } from "@/components/admin/students-table";
 import { Users, CheckCircle2, Crown } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // Cache admin students for 1 minute
 
 export default async function AdminStudentsPage() {
   const supabase = await createClient();
 
+  // Fetch recent 500 students for performance (most admins don't need to see all 10k)
   const { data: students } = await supabase
     .from("admin_users")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
 
   const rows        = (students ?? []) as StudentRow[];
   const total       = rows.length;

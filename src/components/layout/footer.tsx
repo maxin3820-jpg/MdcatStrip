@@ -22,12 +22,12 @@ export function Footer() {
             <div className="mt-3 flex flex-col gap-1.5 sm:mt-4 sm:space-y-2">
               <a href="mailto:mdcatstrip@gmail.com"
                 className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
-                <Mail className="h-3.5 w-3.5" />
+                <Mail className="h-4 w-4" />
                 mdcatstrip@gmail.com
               </a>
               <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors sm:text-sm">
-                <Phone className="h-3.5 w-3.5" />
+                <Phone className="h-4 w-4" />
                 +92 300 1234567
               </a>
             </div>
